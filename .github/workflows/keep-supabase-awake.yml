@@ -32,7 +32,7 @@ jobs:
           status=$(curl -sS --max-time 30 \
             -o "${RUNNER_TEMP}/response.txt" \
             -w "%{http_code}" \
-            "${SUPABASE_URL%/}/rest/v1/shs_gala_tickets?select=id&limit=1" \
+            "${SUPABASE_URL%/}/rest/v1/rpc/keep_alive" \
             -H "apikey: ${SUPABASE_ANON_KEY}" \
             -H "Authorization: Bearer ${SUPABASE_ANON_KEY}")
 
