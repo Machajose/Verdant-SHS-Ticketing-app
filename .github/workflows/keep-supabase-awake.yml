@@ -1,0 +1,47 @@
+name: Keep Supabase awake
+
+# Supabase free projects pause after about a week without activity.
+# This job sends one small read request every day so the project never goes idle.
+
+on:
+  schedule:
+    # Every day at 05:23 UTC (08:23 in Nairobi). Off the hour on purpose:
+    # GitHub delays scheduled runs that start exactly on the hour.
+    - cron: "23 5 * * *"
+  workflow_dispatch: # lets you run it by hand from the Actions tab
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Send a read request to Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${SUPABASE_URL}" ] || [ -z "${SUPABASE_ANON_KEY}" ]; then
+            echo "Missing repository secrets SUPABASE_URL and/or SUPABASE_ANON_KEY."
+            exit 1
+          fi
+
+          status=$(curl -sS --max-time 30 \
+            -o "${RUNNER_TEMP}/response.txt" \
+            -w "%{http_code}" \
+            "${SUPABASE_URL%/}/rest/v1/shs_gala_tickets?select=id&limit=1" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}")
+
+          echo "HTTP status: ${status}"
+
+          if [ "${status}" -lt 200 ] || [ "${status}" -ge 300 ]; then
+            echo "Ping failed. Response:"
+            cat "${RUNNER_TEMP}/response.txt"
+            exit 1
+          fi
+
+          echo "Supabase answered; the project stays active."
