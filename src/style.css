@@ -129,3 +129,24 @@ h1,h2,p{margin-top:0}.overview-mast{background:#111;color:white;min-height:300px
 .bp .payment-history{margin:0}
 .bp .record-payment-form{padding-top:14px;border-top:1px solid #e3eae5}
 @media(max-width:600px){.bp-stats{grid-template-columns:1fr}.bp-stats>div{grid-auto-flow:column;justify-content:space-between;align-items:center}}
+
+/* ---- Ticket spacing fix: taller ticket, roomier layout ---- */
+.ticket-artwork{aspect-ratio:1776/1020;grid-template-columns:minmax(0,1fr) 25%}
+.ticket-face{gap:4%;padding:4.6% 4.6% 5%}
+.ticket-rule{margin:clamp(8px,1.4vw,20px) 0}
+.ticket-event-heading h2{margin:clamp(6px,1vw,14px) 0 clamp(8px,1.2vw,16px)}
+.ticket-event-heading p{line-height:1.9}
+.ticket-guest-panel{padding:2.6% 3%}
+.ticket-guest-panel h3{margin:clamp(8px,1.1vw,14px) 0 clamp(5px,.7vw,9px)}
+.ticket-stub{padding:7% 6%;gap:3.6%}
+@media(max-width:640px){
+  .ticket-artwork{aspect-ratio:auto;grid-template-columns:1fr}
+  .ticket-face{gap:22px;padding:22px 20px}
+  .ticket-university,.ticket-school,.ticket-kicker{font-size:9px}
+  .ticket-event-heading h2{font-size:30px}.ticket-event-heading p{font-size:9px}
+  .ticket-guest-panel{padding:14px 16px}.ticket-guest-panel h3{font-size:24px;white-space:normal}.ticket-guest-panel p{font-size:13px}
+  .ticket-eyebrow{white-space:normal;flex-wrap:wrap;font-size:9px}
+  .ticket-stub{border-left:0;border-top:2px dashed #8cb89c;padding:22px;flex-direction:column}
+  .ticket-stub:before,.ticket-stub:after{top:-13px;bottom:auto;left:-12px}.ticket-stub:after{left:auto;right:-12px}
+  .ticket-stub{gap:12px}.ticket-qr-frame{width:170px}.ticket-stub-kicker,.ticket-stub strong,.ticket-stub-code,.ticket-stub-count{font-size:10px}
+}
