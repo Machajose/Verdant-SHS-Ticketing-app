@@ -174,3 +174,6 @@ html[data-theme="dark"] .overview-mast img{filter:none}
 html[data-theme="dark"] .roster-summary{filter:invert(1) hue-rotate(180deg)}
 html[data-theme="dark"] .ticket-artwork img{filter:none}
 html[data-theme="dark"] .control-main{min-height:calc(100vh - 74px)}
+.ticket-artwork.ticket-image{background:transparent;box-shadow:none;border-radius:0;overflow:visible}
+.ticket-artwork.ticket-image img{filter:drop-shadow(0 18px 30px #0000003d)}
+html[data-theme="dark"] .ticket-artwork img{filter:drop-shadow(0 18px 30px #000000a0)}
