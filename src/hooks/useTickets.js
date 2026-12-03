@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { localPreviewEvent } from "../config/event";
+import { isValidMpesaCode, MPESA_CODE_HINT } from "../lib/mpesa";
 
 const packageLabels = { single: "Single admission", couple: "Couple", group_3: "Group of 3", group_5: "Group of 5", alumni: "Alumni", lecturer: "Lecturer" };
 function mapTicket(row, payments = [], orders = []) {
@@ -88,6 +89,7 @@ export function useTickets(user, notify, setScanResult, preview = false) {
   const createTicket = useCallback(async ({ packageType, amountDue, attendees, phone, payments }) => {
     if (!event) throw new Error("Event details have not loaded yet.");
     const cleanPayments = payments.filter(payment => payment.mpesaCode.trim() && Number(payment.amount) > 0).map(payment => ({ mpesaCode: payment.mpesaCode.trim().toUpperCase(), amount: Number(payment.amount) }));
+    if (cleanPayments.some(payment => !isValidMpesaCode(payment.mpesaCode))) throw new Error("M-Pesa codes must be " + MPESA_CODE_HINT + ".");
     const knownCodes = new Set(tickets.flatMap(ticket => String(ticket.mpesaCode || "").split(",").map(code => code.trim().toUpperCase()).filter(Boolean)));
     const repeated = cleanPayments.find(payment => knownCodes.has(payment.mpesaCode));
     if (repeated) throw new Error("That M-Pesa reference is already attached to another purchase.");
@@ -149,7 +151,7 @@ export function useTickets(user, notify, setScanResult, preview = false) {
   const recordPayment = useCallback(async (ticket, payment) => {
     const code = payment.mpesaCode.trim().toUpperCase();
     const amount = Number(payment.amount);
-    if (!ticket.order_id || code.length < 6 || !Number.isFinite(amount) || amount <= 0) throw new Error("Enter a valid M-Pesa code and amount.");
+    if (!ticket.order_id || !isValidMpesaCode(code) || !Number.isFinite(amount) || amount <= 0) throw new Error("Enter a valid M-Pesa code (" + MPESA_CODE_HINT + ") and amount.");
     const duplicate = tickets.some(item => String(item.mpesaCode || "").split(",").some(ref => ref.trim().toUpperCase() === code));
     if (duplicate) throw new Error("That M-Pesa reference is already attached to another purchase.");
     if (preview) {

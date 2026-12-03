@@ -18,7 +18,7 @@ export async function renderTicketCanvas(event,ticket,message){
   c.fillStyle="#fff";c.font="600 23px Arial";c.fillText("MURANG’A UNIVERSITY OF TECHNOLOGY",74,80);
   c.fillStyle="#bfe1ca";c.font="600 19px Arial";c.fillText("SCHOOL OF HEALTH SCIENCES",75,114);
   c.fillStyle="#a9e0bd";c.fillRect(75,140,60,3);
-  spaced(5);c.font="600 18px Arial";c.fillText("ANNUAL GALA NIGHT · A TOUCH OF WHITE",75,184);
+  spaced(4);c.font="600 18px Arial";c.fillText("ANNUAL GALA NIGHT · DRESS CODE: VOGUE & A TOUCH OF WHITE",75,184,1150);
   spaced(0);
   c.fillStyle="#fff";c.font="600 84px Georgia";c.fillText("Healing Hands.",72,274);
   c.fillStyle="#bdecd0";c.font="italic 500 84px Georgia";c.fillText("Elegant Hearts.",72,364);

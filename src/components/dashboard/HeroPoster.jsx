@@ -42,7 +42,7 @@ export default function HeroPoster({ event }) {
           <span className="hero-poster-stub">
             <strong>ADMIT</strong>
             <span>{event.shortDate || "Friday · March 12th 2026"}</span>
-            <span>{event.venue || "Venue not set"}</span>
+            <span>{event.venue}</span>
           </span>
         </button>
       </div>
