@@ -89,3 +89,43 @@ h1,h2,p{margin-top:0}.overview-mast{background:#111;color:white;min-height:300px
 @media(max-width:620px){.purchase-guest{grid-template-columns:44px minmax(0,1fr);gap:8px}.purchase-guest .ticket-field:last-child{grid-column:2}.purchase-total span:last-child{width:100%;margin-left:0}}
 .ticket-pending-mark{display:table;margin:10px 0 0;padding:6px 9px;background:#7a281c;color:#fff;text-align:center;border-radius:5px;font:700 clamp(7px,.72vw,10px)/1.2 var(--mono);letter-spacing:.06em}.balance-panel{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#fafaf8}.balance-panel h3{margin:0 0 8px;font-size:14px}.balance-panel>p{display:flex;gap:20px;flex-wrap:wrap;margin:0 0 14px;color:#666;font-size:12px}.balance-panel>p strong{color:#111;font-variant-numeric:tabular-nums}.balance-panel>p span{margin-left:auto}.record-payment-form{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:10px}.record-payment-form .ticket-submit{min-height:40px;white-space:nowrap}.balance-panel .ticket-error{margin:10px 0 0}@media(max-width:600px){.record-payment-form{grid-template-columns:1fr}.balance-panel>p span{margin-left:0}}
 .payment-history{list-style:none;padding:0;margin:0 0 14px;border-top:1px solid #e3e4df}.payment-history li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #e3e4df;font-size:11px;color:#62635f}.payment-history li strong{color:#111;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ---- Ticket redesign + purchase balance panel (Dec 2026) ---- */
+.ticket-artwork{border:0;border-radius:18px;box-shadow:0 18px 44px #123b2430}
+.ticket-face{padding:4.2% 4.4% 4.4%;background:linear-gradient(135deg,#0a3322 0%,#14593a 55%,#0c402a 100%)}
+.ticket-pattern{background:radial-gradient(ellipse at 88% 0%,#7cc79a55,transparent 38%),radial-gradient(ellipse at 10% 120%,#03170f66,transparent 45%)}
+.ticket-rule{display:block;width:44px;height:2px;margin:clamp(6px,1.1vw,16px) 0 clamp(6px,1.1vw,16px);background:#a9e0bd;border-radius:2px}
+.ticket-kicker{display:block;font:600 clamp(6px,.78vw,11px) var(--mono);letter-spacing:.2em;color:#a9e0bd}
+.ticket-event-heading h2{font:600 clamp(22px,3.7vw,50px)/1.04 var(--display);letter-spacing:-.025em;margin:clamp(4px,.7vw,10px) 0 clamp(4px,.7vw,10px);color:#fff}
+.ticket-event-heading h2 em{display:block;font-style:italic;font-weight:500;color:#bdecd0}
+.ticket-event-heading p{font:600 clamp(7px,.9vw,12px) var(--mono);letter-spacing:.16em;color:#e8f6ec}
+.ticket-guest-panel{background:linear-gradient(180deg,#fbfdfb,#f1f8f3);border-left:5px solid #7cc79a;border-radius:12px;padding:2.2% 2.8%;box-shadow:0 10px 26px #03170f55}
+.ticket-eyebrow{color:#3f6a52}
+.ticket-eyebrow b{background:#14593a;color:#fff;padding:2px 7px;border-radius:99px;font-weight:700}
+.ticket-eyebrow i{background:#8fb29d}
+.ticket-guest-panel h3{font:600 clamp(18px,2.7vw,38px)/1.1 var(--display);letter-spacing:-.01em;color:#0c3a26;margin:clamp(5px,.8vw,10px) 0 clamp(3px,.5vw,6px)}
+.ticket-guest-panel p{font:italic 500 clamp(9px,1.08vw,15px)/1.4 var(--display);color:#365a47}
+.ticket-pending-mark{background:#8a2c1f}
+.ticket-stub{background:#fff;border-left:2px dashed #8cb89c;gap:3.2%}
+.ticket-stub:before,.ticket-stub:after{content:"";position:absolute;left:-13px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1px #dce8e0}
+.ticket-stub:before{top:-12px}.ticket-stub:after{bottom:-12px}
+.ticket-stub-kicker{font:700 clamp(8px,.95vw,13px) var(--mono);letter-spacing:.22em;color:#14593a}
+.ticket-qr-frame{border:2px solid #14593a;border-radius:12px}
+
+.bp{padding:18px;border:1px solid #dfe8e2;background:#fbfcfb;border-radius:14px}
+.bp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.bp-head h3{margin:0;font:700 15px Manrope,sans-serif;color:#10291b}
+.bp-pill{font:600 10px var(--mono);letter-spacing:.04em;padding:5px 10px;border-radius:99px}
+.bp-pill.pending{background:#fdf0cf;color:#7a5600}.bp-pill.paid{background:#dff3e5;color:#14593a}
+.bp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bp-stats>div{background:#fff;border:1px solid #e3eae5;border-radius:10px;padding:10px 12px;display:grid;gap:4px}
+.bp-stats small{font:9px var(--mono);letter-spacing:.1em;color:#748077;text-transform:uppercase}
+.bp-stats strong{font:700 16px Manrope,sans-serif;color:#10291b;font-variant-numeric:tabular-nums}
+.bp-stats .due{border-color:#f0d9a0;background:#fffaf0}.bp-stats .due strong{color:#8a5a00}
+.bp-bar{height:7px;border-radius:99px;background:#e6ede8;margin:14px 0;overflow:hidden}
+.bp-bar i{display:block;height:100%;background:linear-gradient(90deg,#2a8a57,#17633d);border-radius:99px}
+.bp-note{font-size:12px;line-height:1.5;color:#6b5a2a;background:#fff8e6;border:1px solid #f1e0b0;border-radius:10px;padding:9px 12px;margin-bottom:14px}
+.bp-history{margin-bottom:14px}.bp-history small{display:block;font:9px var(--mono);letter-spacing:.1em;color:#748077;text-transform:uppercase;margin-bottom:6px}
+.bp .payment-history{margin:0}
+.bp .record-payment-form{padding-top:14px;border-top:1px solid #e3eae5}
+@media(max-width:600px){.bp-stats{grid-template-columns:1fr}.bp-stats>div{grid-auto-flow:column;justify-content:space-between;align-items:center}}

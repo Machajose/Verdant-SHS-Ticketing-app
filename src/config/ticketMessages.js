@@ -48,7 +48,32 @@ const messages = [
   "your story adds something special to SHS.",
   "wear what feels like you; the night awaits.",
   "this is your moment to celebrate and be celebrated.",
-  "with you here, the occasion is complete."
+  "with you here, the occasion is complete.",
+  "tonight, the hands that heal get to celebrate.",
+  "your seat is saved; the dance floor is waiting.",
+  "an evening of elegance, laughter, and green.",
+  "put on something lovely; we’ll bring the magic.",
+  "may the night be as kind as you have been.",
+  "healing hands deserve a night like this.",
+  "come as you are, shine as you can.",
+  "the spotlight has your name on it tonight.",
+  "an elegant heart is always on the guest list.",
+  "dress in white, arrive in style, leave with stories.",
+  "you’ve earned this night; enjoy every minute.",
+  "the music, the lights, the company: all with you in mind.",
+  "may your night sparkle as much as your care does.",
+  "a toast to the people who make health sciences feel like home.",
+  "we saved the best chair for the best company.",
+  "one night, one community, and a place for you.",
+  "bring your smile; we’ll handle the rest.",
+  "this is the night you’ll be talking about for weeks.",
+  "step in, soak it up, and make it yours.",
+  "the red carpet is white and green tonight, and it’s for you.",
+  "work hard, heal well, celebrate fully.",
+  "cheers to caring hearts and unforgettable evenings.",
+  "your evening of grace and good company starts here.",
+  "photos, laughter, and your best outfit await.",
+  "tonight we celebrate you, and each other."
 ];
 export function getTicketWelcomeMessage(ticket) {
   const first = String(ticket.fullName || "Guest").trim().split(/\s+/)[0] || "Guest";
