@@ -41,7 +41,7 @@ export default function HeroPoster({ event }) {
           <span className="hero-poster-notch hero-poster-notch-right" aria-hidden="true" />
           <span className="hero-poster-stub">
             <strong>ADMIT</strong>
-            <span>{event.shortDate || "Week 12 · Friday · Date TBC"}</span>
+            <span>{event.shortDate || "Friday · March 12th 2026"}</span>
             <span>{event.venue || "Venue not set"}</span>
           </span>
         </button>
