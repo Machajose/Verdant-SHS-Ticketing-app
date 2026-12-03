@@ -1,6 +1,6 @@
 import QRCode from "qrcode";
 const VENUE_LINE="STANLEY HAVENS HOTEL · MURANG’A";
-const DATE_LINE="FRIDAY 2 APRIL 2027 · 6 PM TILL LATE";
+const DATE_LINE="FRIDAY 12 MARCH 2027 · 6 PM TILL LATE";
 export async function downloadTicketArtwork(event,ticket,message){
   const canvas=document.createElement("canvas");canvas.width=1776;canvas.height=1020;
   const c=canvas.getContext("2d");if(!c)throw new Error("Could not create ticket image.");

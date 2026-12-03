@@ -1,4 +1,4 @@
-export const GALA_DATE_LINE = "FRIDAY 2 APRIL 2027 · 6 PM TILL LATE"
+export const GALA_DATE_LINE = "FRIDAY 12 MARCH 2027 · 6 PM TILL LATE"
 export const GALA_VENUE_LINE = "STANLEY HAVENS HOTEL · MURANG’A";;
 
 export default function TicketArtwork({event,ticket,message}) {
