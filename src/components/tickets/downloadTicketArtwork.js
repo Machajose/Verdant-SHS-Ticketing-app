@@ -1,4 +1,5 @@
 import QRCode from "qrcode";
+const VENUE_LINE="STANLEY HAVENS HOTEL · MURANG’A";
 const DATE_LINE="FRIDAY 2 APRIL 2027 · 6 PM TILL LATE";
 export async function downloadTicketArtwork(event,ticket,message){
   const canvas=document.createElement("canvas");canvas.width=1776;canvas.height=896;
@@ -21,9 +22,9 @@ export async function downloadTicketArtwork(event,ticket,message){
   spaced(0);
   c.fillStyle="#fff";c.font="600 84px Georgia";c.fillText("Healing Hands.",72,274);
   c.fillStyle="#bdecd0";c.font="italic 500 84px Georgia";c.fillText("Elegant Hearts.",72,364);
-  spaced(4);c.fillStyle="#e8f6ec";c.font="600 21px Arial";c.fillText(DATE_LINE,76,418);spaced(0);
+  spaced(4);c.fillStyle="#e8f6ec";c.font="600 21px Arial";c.fillText(DATE_LINE,76,418);c.fillStyle="#bfe1ca";c.fillText(VENUE_LINE,76,452);spaced(0);
   const paid=ticket.payment_status==="paid"||ticket.payment_status==="confirmed";
-  if(!paid){roundRect(c,74,440,520,48,10,"#8a2c1f");c.fillStyle="#fff";c.font="700 19px Arial";c.fillText("PAYMENT PENDING · NOT VALID FOR ENTRY",94,471,480)}
+  if(!paid){roundRect(c,74,468,520,44,10,"#8a2c1f");c.fillStyle="#fff";c.font="700 19px Arial";c.fillText("PAYMENT PENDING · NOT VALID FOR ENTRY",94,497,480)}
   // guest card (white)
   c.save();c.shadowColor="rgba(3,23,15,.45)";c.shadowBlur=30;c.shadowOffsetY=10;
   const card=c.createLinearGradient(0,520,0,830);card.addColorStop(0,"#fbfdfb");card.addColorStop(1,"#f1f8f3");
