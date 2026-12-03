@@ -1,7 +1,7 @@
 import QRCode from "qrcode";
 const VENUE_LINE="STANLEY HAVENS HOTEL · MURANG’A";
 const DATE_LINE="FRIDAY 12 MARCH 2027 · 6 PM TILL LATE";
-export async function downloadTicketArtwork(event,ticket,message){
+export async function renderTicketCanvas(event,ticket,message){
   const canvas=document.createElement("canvas");canvas.width=1776;canvas.height=1020;
   const c=canvas.getContext("2d");if(!c)throw new Error("Could not create ticket image.");
   const split=1320,H=1020,cx=1548,dy=62;
@@ -52,6 +52,10 @@ export async function downloadTicketArtwork(event,ticket,message){
   c.fillStyle="#263c2e";c.font="700 30px Arial";c.fillText(ticket.ticketId,cx,612+dy);
   c.fillStyle="#65776a";c.font="600 19px Arial";c.fillText(ticket.guestCount+" "+(ticket.guestCount===1?"ADMISSION":"ADMISSIONS"),cx,656+dy);
   c.fillStyle="#8a9a8f";c.font="16px Arial";c.fillText("Please keep this pass ready on arrival",cx,H-76);
+  return canvas;
+}
+export async function downloadTicketArtwork(event,ticket,message){
+  const canvas=await renderTicketCanvas(event,ticket,message);
   const a=document.createElement("a"),slug=event.name.toLowerCase().replace(/[^a-z0-9]+/g,"-");
   a.download=ticket.ticketId+"-"+slug+".png";a.href=canvas.toDataURL("image/png");a.click();
 }
