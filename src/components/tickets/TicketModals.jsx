@@ -7,12 +7,22 @@ import { getTicketWelcomeMessage } from "../../config/ticketMessages.js";
 import { downloadTicketArtwork } from "./downloadTicketArtwork.js";
 
 const departments = ["Medical Laboratory Sciences", "Nursing", "Clinical Medicine", "Public Health", "Community Health"];
-const packageSizes = { single: 1, couple: 2, group_3: 3, group_5: 5 };
-const packageNames = { single: "Single", couple: "Couple", group_3: "Group of 3", group_5: "Group of 5" };
+const packageSizes = { single: 1, couple: 2, group_3: 3, group_5: 5, alumni: 1, lecturer: 1 };
+const packageNames = { single: "Single", couple: "Couple", group_3: "Group of 3", group_5: "Group of 5", alumni: "Alumni", lecturer: "Lecturer" };
+// Agreed ticket prices (KES). Total per package, not per person.
+const packagePrices = { single: 900, couple: 1700, group_3: 2400, group_5: 3900, alumni: 1000, lecturer: 1500 };
+const packageNotes = {
+  single: "Agreed price: KES 900 per student.",
+  couple: "Agreed price: KES 1,700 for two guests.",
+  group_3: "Agreed price: KES 800 each, KES 2,400 for the group of three.",
+  group_5: "Agreed price: KES 780 each, KES 3,900 for the group of five.",
+  alumni: "Agreed price: KES 1,000 per alumnus.",
+  lecturer: "Agreed price: KES 1,500 per lecturer."
+};
 
 export function IssueTicketModal({ event, onClose, onCreate, onCreated, initialDepartment }) {
   const [packageType, setPackageType] = useState("single");
-  const [amountDue, setAmountDue] = useState(String(event.price));
+  const [amountDue, setAmountDue] = useState(String(packagePrices.single));
   const [phone, setPhone] = useState("");
   const [attendees, setAttendees] = useState([{ fullName: "", department: initialDepartment || "Nursing" }]);
   const [payments, setPayments] = useState([{ mpesaCode: "", amount: "" }]);
@@ -26,7 +36,7 @@ export function IssueTicketModal({ event, onClose, onCreate, onCreated, initialD
     const nextCount = packageSizes[type];
     setPackageType(type);
     setAttendees(current => Array.from({ length: nextCount }, (_, index) => current[index] || { fullName: "", department: initialDepartment || "Nursing" }));
-    setAmountDue(type === "single" ? String(event.price) : type === "couple" ? String(Number(event.price) * 2 - 150) : "");
+    setAmountDue(String(packagePrices[type]));
   }
   function updateAttendee(index, key, value) {
     setAttendees(current => current.map((attendee, i) => i === index ? { ...attendee, [key]: value } : attendee));
@@ -61,7 +71,6 @@ export function IssueTicketModal({ event, onClose, onCreate, onCreated, initialD
     }
   }
 
-  const coupleTotal = formatMoney(Number(event.price) * 2 - 150, event.currency);
   return <div className="ticket-overlay" onMouseDown={e => e.target === e.currentTarget && onClose()}>
     <section className="ticket-modal-card issue-modal" role="dialog" aria-modal="true" aria-labelledby="issue-title">
       <header className="ticket-modal-header"><div>
@@ -71,14 +80,12 @@ export function IssueTicketModal({ event, onClose, onCreate, onCreated, initialD
       </div><button onClick={onClose} aria-label="Close"><X size={18}/></button></header>
       <form onSubmit={submit} className="ticket-form">
         <Field label="Admission package"><select value={packageType} onChange={e => updateType(e.target.value)} className="form-input">
-          <option value="single">Single guest</option><option value="couple">Couple · 2 guests</option><option value="group_3">Group of 3</option><option value="group_5">Group of 5</option>
+          <option value="single">Single guest</option><option value="couple">Couple · 2 guests</option><option value="group_3">Group of 3</option><option value="group_5">Group of 5</option><option value="alumni">Alumni</option><option value="lecturer">Lecturer</option>
         </select></Field>
-        <Field label={packageType === "single" ? "Package total (KES) · estimate" : packageType === "couple" ? "Couple total (KES) · estimate" : "Agreed package total (KES)"}>
+        <Field label="Package total (KES)">
           <input required type="number" min="1" step="1" value={amountDue} onChange={e => setAmountDue(e.target.value)} className="form-input"/>
         </Field>
-        {packageType === "couple" && <p className="ticket-form-note">Estimated from two KES 900 admissions, less KES 150: {coupleTotal}. Update the total if the committee confirms a different solo price.</p>}
-        {packageType === "single" && <p className="ticket-form-note">The solo price is currently an estimate. Confirm it with the committee.</p>}
-        {packageType.startsWith("group_") && <p className="ticket-form-note">Group pricing has not been set. Enter the agreed package total.</p>}
+        <p className="ticket-form-note">{packageNotes[packageType]}</p>
         <section className="purchase-guests" aria-label="Guests receiving individual passes"><h3>Guests · {expectedCount}</h3>
           {attendees.map((attendee, index) => <div className="purchase-guest" key={index}>
             <span className="purchase-guest-number">Pass {index + 1}</span>
