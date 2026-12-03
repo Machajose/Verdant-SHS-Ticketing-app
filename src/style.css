@@ -150,3 +150,11 @@ h1,h2,p{margin-top:0}.overview-mast{background:#111;color:white;min-height:300px
   .ticket-stub:before,.ticket-stub:after{top:-13px;bottom:auto;left:-12px}.ticket-stub:after{left:auto;right:-12px}
   .ticket-stub{gap:12px}.ticket-qr-frame{width:170px}.ticket-stub-kicker,.ticket-stub strong,.ticket-stub-code,.ticket-stub-count{font-size:10px}
 }
+
+/* ---- Ticket spacing pass 2: more air around the guest card ---- */
+.ticket-artwork{aspect-ratio:1776/1130}
+.ticket-face{padding:5% 5% 5.4%}
+.ticket-guest-panel{padding:3.4% 3.6%}
+.ticket-guest-panel h3{margin:clamp(10px,1.4vw,18px) 0 clamp(8px,1vw,12px)}
+.ticket-guest-panel p{line-height:1.55}
+.ticket-eyebrow{gap:10px}

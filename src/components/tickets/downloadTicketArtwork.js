@@ -2,9 +2,9 @@ import QRCode from "qrcode";
 const VENUE_LINE="STANLEY HAVENS HOTEL · MURANG’A";
 const DATE_LINE="FRIDAY 12 MARCH 2027 · 6 PM TILL LATE";
 export async function downloadTicketArtwork(event,ticket,message){
-  const canvas=document.createElement("canvas");canvas.width=1776;canvas.height=1020;
+  const canvas=document.createElement("canvas");canvas.width=1776;canvas.height=1130;
   const c=canvas.getContext("2d");if(!c)throw new Error("Could not create ticket image.");
-  const split=1320,H=1020,cx=1548,dy=62;
+  const split=1320,H=1130,cx=1548,dy=92;
   const spaced=(px)=>{if("letterSpacing" in c)c.letterSpacing=px+"px"};
   c.fillStyle="#fff";c.fillRect(0,0,canvas.width,H);
   // green face
@@ -24,21 +24,21 @@ export async function downloadTicketArtwork(event,ticket,message){
   c.fillStyle="#bdecd0";c.font="italic 500 84px Georgia";c.fillText("Elegant Hearts.",72,364);
   spaced(4);c.fillStyle="#e8f6ec";c.font="600 21px Arial";c.fillText(DATE_LINE,76,418);c.fillStyle="#bfe1ca";c.fillText(VENUE_LINE,76,452);spaced(0);
   const paid=ticket.payment_status==="paid"||ticket.payment_status==="confirmed";
-  if(!paid){roundRect(c,74,500,520,44,10,"#8a2c1f");c.fillStyle="#fff";c.font="700 19px Arial";c.fillText("PAYMENT PENDING · NOT VALID FOR ENTRY",94,529,480)}
+  if(!paid){roundRect(c,74,520,520,44,10,"#8a2c1f");c.fillStyle="#fff";c.font="700 19px Arial";c.fillText("PAYMENT PENDING · NOT VALID FOR ENTRY",94,549,480)}
   // guest card (white)
   c.save();c.shadowColor="rgba(3,23,15,.45)";c.shadowBlur=30;c.shadowOffsetY=10;
-  const card=c.createLinearGradient(0,600,0,930);card.addColorStop(0,"#fbfdfb");card.addColorStop(1,"#f1f8f3");
-  roundRect(c,54,600,1212,330,18,card);c.restore();
-  c.save();c.beginPath();c.roundRect(54,600,1212,330,18);c.clip();c.fillStyle="#7cc79a";c.fillRect(54,600,8,330);c.restore();
+  const card=c.createLinearGradient(0,640,0,1040);card.addColorStop(0,"#fbfdfb");card.addColorStop(1,"#f1f8f3");
+  roundRect(c,54,640,1212,390,18,card);c.restore();
+  c.save();c.beginPath();c.roundRect(54,640,1212,390,18);c.clip();c.fillStyle="#7cc79a";c.fillRect(54,640,8,390);c.restore();
   // type chip + meta
   spaced(2);c.font="700 20px Arial";
   const chip=ticket.ticketType.toUpperCase(),chipW=c.measureText(chip).width+34;
-  roundRect(c,92,642,chipW,34,17,"#14593a");c.fillStyle="#fff";c.fillText(chip,109,666);
+  roundRect(c,92,692,chipW,34,17,"#14593a");c.fillStyle="#fff";c.fillText(chip,109,716);
   c.fillStyle="#3f6a52";c.font="600 20px Arial";
-  c.fillText((ticket.department+"   ·   "+ticket.ticketId).toUpperCase(),92+chipW+22,666,1120-chipW-22);spaced(0);
-  c.fillStyle="#0c3a26";c.font="600 66px Georgia";c.fillText(ticket.fullName.slice(0,30),90,772,1130);
+  c.fillText((ticket.department+"   ·   "+ticket.ticketId).toUpperCase(),92+chipW+22,716,1120-chipW-22);spaced(0);
+  c.fillStyle="#0c3a26";c.font="600 66px Georgia";c.fillText(ticket.fullName.slice(0,30),90,828,1130);
   c.fillStyle="#365a47";c.font="italic 500 29px Georgia";
-  drawWrappedText(c,message,92,838,1120,42,2);
+  drawWrappedText(c,message,92,904,1120,42,2);
   // stub
   c.fillStyle="#fff";c.fillRect(split,0,456,H);
   c.strokeStyle="#8cb89c";c.lineWidth=3;c.setLineDash([10,10]);c.beginPath();c.moveTo(split,30);c.lineTo(split,H-30);c.stroke();c.setLineDash([]);
