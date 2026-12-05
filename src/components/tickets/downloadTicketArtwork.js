@@ -1,5 +1,5 @@
 import QRCode from "qrcode";
-const DATE_CHIP="FRI 12 MARCH 2027 · 6 PM";
+const DATE_CHIP="FRI 19 MARCH 2027 · 6 PM";
 const VENUE_CHIP="STANLEY HAVENS HOTEL";
 const DRESS_CHIP="FORMAL VOGUE & A TOUCH OF WHITE";
 const LIME="#d6ff3f", INK="#0a0f0c", PANEL="#121913", LINE="#46564b", TEXT="#f6f7f2", MUTED="#a9b3ab";
