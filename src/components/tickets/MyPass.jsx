@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { limits, money, pollAttempt, postJson } from "../../lib/pay.js";
+import { limits, loadMinPayment, money, pollAttempt, postJson } from "../../lib/pay.js";
 
 // Public page at /my-pass: find an order by reference + phone, see QR passes, pay the balance.
 export default function MyPass() {
@@ -12,6 +12,8 @@ export default function MyPass() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [bad, setBad] = useState(false);
+  const [minPay, setMinPay] = useState(300);
+  useEffect(() => { loadMinPayment().then(setMinPay); }, []);
   const stop = useRef(null);
   useEffect(() => () => stop.current && stop.current(), []);
 
@@ -34,7 +36,7 @@ export default function MyPass() {
 
   async function payBalance(e) {
     e.preventDefault();
-    const { min, max } = limits(order.balance);
+    const { min, max } = limits(order.balance, minPay);
     const value = Math.round(Number(amount));
     if (!Number.isFinite(value) || value < min || value > max) { setBad(true); setMsg(`Enter an amount between ${money(min)} and ${money(max)}.`); return; }
     setBusy(true); setBad(false); setMsg("");
@@ -76,7 +78,7 @@ export default function MyPass() {
               <form onSubmit={payBalance}>
                 <p>Please clear the balance by <b>{order.deadline}</b>. Your pass is valid for entry once the order is fully paid.</p>
                 <label>Amount to pay now (KSh)
-                  <input type="number" inputMode="numeric" min={limits(order.balance).min} max={order.balance} value={amount} onChange={(e) => setAmount(e.target.value)} required disabled={busy} />
+                  <input type="number" inputMode="numeric" min={limits(order.balance, minPay).min} max={order.balance} value={amount} onChange={(e) => setAmount(e.target.value)} required disabled={busy} />
                 </label>
                 <button className="buy-pay" type="submit" disabled={busy}>{busy ? "Waiting for payment…" : `Pay ${money(Number(amount) || 0)} with M-Pesa`}</button>
               </form>

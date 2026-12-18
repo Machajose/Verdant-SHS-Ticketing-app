@@ -28,12 +28,16 @@ export function normalizePhone(input) {
 }
 
 // Instalments: smallest payment allowed (or the remaining balance if it is lower)
-export const MIN_PAYMENT = 300;
+// Set MIN_PAYMENT in Vercel to change it (for example 10 while testing). Defaults to 300.
+export function minPayment() {
+  const n = Math.round(Number(process.env.MIN_PAYMENT));
+  return Number.isFinite(n) && n >= 1 ? n : 300;
+}
 // Full balance is expected two weeks before the gala (19 March 2027)
 export const BALANCE_DEADLINE = "5 March 2027";
 
 export function paymentLimits(remaining) {
   const max = Math.round(remaining);
-  const min = Math.min(MIN_PAYMENT, max);
+  const min = Math.min(minPayment(), max);
   return { min, max };
 }

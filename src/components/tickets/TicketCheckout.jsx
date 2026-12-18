@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { MIN_PAYMENT, limits, money, pollAttempt, postJson } from "../../lib/pay.js";
+import { limits, loadMinPayment, money, pollAttempt, postJson } from "../../lib/pay.js";
 
 const PACKAGES = [
   { id: "single", label: "Single", amount: 900, guests: 1 },
@@ -16,7 +16,9 @@ const blankGuests = (n) => Array.from({ length: n }, () => ({ fullName: "", depa
 export default function TicketCheckout() {
   const [pkgId, setPkgId] = useState("single");
   const pkg = PACKAGES.find((p) => p.id === pkgId);
-  const { min, max } = limits(pkg.amount);
+  const [minPay, setMinPay] = useState(300);
+  useEffect(() => { loadMinPayment().then(setMinPay); }, []);
+  const { min, max } = limits(pkg.amount, minPay);
   const [buyerName, setBuyerName] = useState("");
   const [phone, setPhone] = useState("");
   const [guests, setGuests] = useState(blankGuests(1));
@@ -117,7 +119,7 @@ export default function TicketCheckout() {
               <button type="button" onClick={() => setAmount(String(max))} disabled={phase === "waiting"}>Full {money(max)}</button>
               {min < max && <button type="button" onClick={() => setAmount(String(min))} disabled={phase === "waiting"}>Minimum {money(min)}</button>}
             </div>
-            <p className="buy-note">You can pay in parts, from {money(MIN_PAYMENT)} at a time. The full amount is due by 5 March 2027.</p>
+            <p className="buy-note">You can pay in parts, from {money(minPay)} at a time. The full amount is due by 5 March 2027.</p>
 
             <button className="buy-pay" type="submit" disabled={phase === "waiting"}>
               {phase === "waiting" ? "Waiting for payment…" : `Pay ${money(Number(amount) || 0)} with M-Pesa`}
