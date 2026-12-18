@@ -15,7 +15,7 @@ Open this folder in VS Code. Run npm install, then npm run dev. Without Supabase
 All authenticated users can administer tickets, matching the current small organising team. The SQL policies deny anonymous access and do not grant delete access. Use only the public anon/publishable key in the Vite app; never put a service-role key in frontend code.
 
 ## Event details and group admissions
-The event is configured in src/config/event.js: School of Health Sciences Gala at Stanley Havens (proposed), week 12 Friday, 6 PM to midnight, single admission KES 900 (couple 1,700; group of 3 2,400; group of 5 3,900; alumni 1,000; lecturers 1,500). Date and venue are not final. Admins can set the amount actually verified for a group pass while issuing it. A single QR represents one group arriving together, with a capacity of 3 or 5 guests.
+The event is configured in src/config/event.js: School of Health Sciences Gala at Stanley Havens Hotel, Friday 12 March 2027, 6 PM to midnight, single admission KES 900 (couple 1,700; group of 3 2,400; group of 5 3,900; alumni 1,000; lecturers 1,500). Admins can set the amount actually verified for a group pass while issuing it. A single QR represents one group arriving together, with a capacity of 3 or 5 guests.
 
 ## Project structure
 - src/App.jsx — auth boundary and workspace composition

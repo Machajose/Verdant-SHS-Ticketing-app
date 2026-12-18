@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { renderTicketCanvas } from "./downloadTicketArtwork.js";
 
-export const GALA_DATE_LINE = "FRIDAY 12 MARCH 2027 · 6 PM TILL LATE";
+export const GALA_DATE_LINE = "FRIDAY 19 MARCH 2027 · 6 PM TILL LATE";
 export const GALA_VENUE_LINE = "STANLEY HAVENS HOTEL · MURANG’A";
 
 // The pass on screen is the exact same image that gets downloaded, so what the
