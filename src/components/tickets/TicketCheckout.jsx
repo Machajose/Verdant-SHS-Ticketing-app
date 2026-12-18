@@ -1,105 +1,136 @@
-import { useState } from "react";
-// Adjust this import path to point to your Supabase client in src/lib/
-import { supabase } from "../../lib/supabase"; 
+import { useEffect, useRef, useState } from "react";
 
-export default function TicketCheckout({ ticketType = "Regular", price = 1500 }) {
+const PACKAGES = [
+  { id: "single", label: "Single", amount: 900, guests: 1 },
+  { id: "couple", label: "Couple", amount: 1700, guests: 2 },
+  { id: "group_3", label: "Group of 3", amount: 2400, guests: 3 },
+  { id: "group_5", label: "Group of 5", amount: 3900, guests: 5 },
+  { id: "alumni", label: "Alumni", amount: 1000, guests: 1 },
+  { id: "lecturer", label: "Lecturer", amount: 1500, guests: 1 },
+];
+const DEPARTMENTS = ["Medical Laboratory Sciences", "Nursing", "Clinical Medicine", "Public Health", "Community Health"];
+const money = (n) => "KSh " + Number(n).toLocaleString("en-KE");
+const blankGuests = (n) => Array.from({ length: n }, () => ({ fullName: "", department: DEPARTMENTS[0] }));
+
+// Public ticket purchase page, served at /buy. Talks only to our own /api/pay routes.
+export default function TicketCheckout() {
+  const [pkgId, setPkgId] = useState("single");
+  const pkg = PACKAGES.find((p) => p.id === pkgId);
+  const [buyerName, setBuyerName] = useState("");
   const [phone, setPhone] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [statusMessage, setStatusMessage] = useState("");
+  const [guests, setGuests] = useState(blankGuests(1));
+  const [phase, setPhase] = useState("form"); // form | waiting | paid | failed
+  const [message, setMessage] = useState("");
   const [reference, setReference] = useState("");
+  const [passes, setPasses] = useState([]);
+  const timer = useRef(null);
 
-  const handlePayment = async (e) => {
+  useEffect(() => () => clearInterval(timer.current), []);
+
+  const choose = (id) => {
+    const next = PACKAGES.find((p) => p.id === id);
+    setPkgId(id);
+    setGuests((old) => blankGuests(next.guests).map((g, i) => old[i] || g));
+  };
+  const setGuest = (i, patch) => setGuests((old) => old.map((g, j) => (j === i ? { ...g, ...patch } : g)));
+
+  function poll(ref) {
+    let tries = 0;
+    clearInterval(timer.current);
+    timer.current = setInterval(async () => {
+      tries += 1;
+      try {
+        const r = await fetch(`/api/pay/status?reference=${encodeURIComponent(ref)}`);
+        const d = await r.json();
+        if (d.status === "paid") {
+          clearInterval(timer.current);
+          setPasses(d.passes || []);
+          setPhase("paid");
+          return;
+        }
+      } catch { /* keep trying */ }
+      if (tries >= 40) { // about 2 minutes
+        clearInterval(timer.current);
+        setPhase("failed");
+        setMessage("We did not receive a payment confirmation. If money left your M-Pesa, do not pay again. Contact the committee with this reference.");
+      }
+    }, 3000);
+  }
+
+  async function pay(e) {
     e.preventDefault();
-    setLoading(true);
-    setStatusMessage("Sending M-Pesa prompt to your phone...");
-
-    // 1. Format phone number to 2547XXXXXXXX
-    let formattedPhone = phone.trim().replace(/\s+/g, "");
-    if (formattedPhone.startsWith("0")) {
-      formattedPhone = "254" + formattedPhone.slice(1);
-    } else if (formattedPhone.startsWith("+")) {
-      formattedPhone = formattedPhone.slice(1);
-    }
-
-    // 2. Generate a unique external reference for this order
-    const orderRef = `GALA-${Date.now()}`;
-    setReference(orderRef);
-
+    setMessage("");
+    setPhase("waiting");
     try {
-      // 3. Optional: Save pending order in Supabase first
-      // (Adjust table/columns to match your schema.sql)
-      /*
-      const { error: dbError } = await supabase.from("orders").insert({
-        reference: orderRef,
-        phone: formattedPhone,
-        ticket_type: ticketType,
-        amount: price,
-        status: "pending",
-      });
-      if (dbError) throw dbError;
-      */
-
-      // 4. Call YOUR Vercel API route (not PayHero directly!)
       const res = await fetch("/api/pay/initiate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          phone: formattedPhone,
-          amount: price,
-          reference: orderRef,
-        }),
+        body: JSON.stringify({ packageType: pkgId, buyerName, phone, attendees: guests }),
       });
-
-      const data = await res.json();
-
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || data.message || "Failed to initiate payment");
-      }
-
-      setStatusMessage(
-        "Prompt sent! Please enter your M-Pesa PIN on your phone to complete the purchase."
-      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) throw new Error(data.error || "Could not send the M-Pesa prompt.");
+      setReference(data.reference);
+      setMessage("Check your phone and enter your M-Pesa PIN.");
+      poll(data.reference);
     } catch (err) {
-      console.error(err);
-      setStatusMessage(`Error: ${err.message}`);
-    } finally {
-      setLoading(false);
+      setPhase("form");
+      setMessage(err.message);
     }
-  };
+  }
 
+  const shell = "buy-shell";
   return (
-    <div className="p-6 max-w-md mx-auto bg-white rounded shadow">
-      <h2 className="text-xl font-bold">Buy {ticketType} Ticket</h2>
-      <p className="text-gray-600 mb-4">Price: KES {price}</p>
+    <main className={shell}>
+      <section className="buy-card">
+        <div className="buy-mark">SHS<span>✳</span></div>
+        <small>SHS GALA NIGHT · 19 MARCH 2027</small>
+        <h1>Get your pass.</h1>
 
-      <form onSubmit={handlePayment} className="space-y-4">
-        <div>
-          <label className="block text-sm font-medium">M-Pesa Phone Number</label>
-          <input
-            type="tel"
-            placeholder="07XXXXXXXX or 2547XXXXXXXX"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            required
-            className="mt-1 w-full border p-2 rounded"
-          />
-        </div>
+        {phase === "paid" ? (
+          <div className="buy-done">
+            <h2>Payment received</h2>
+            <p>Your pass{passes.length > 1 ? "es are" : " is"} confirmed. Keep your ticket code{passes.length > 1 ? "s" : ""} for entry:</p>
+            <ul>{passes.map((p) => <li key={p.ticket_code}><b>{p.ticket_code}</b> · {p.full_name}</li>)}</ul>
+            <p className="buy-note">Reference {reference}. Take a screenshot of this page.</p>
+          </div>
+        ) : (
+          <form onSubmit={pay}>
+            <div className="buy-packages" role="radiogroup" aria-label="Ticket type">
+              {PACKAGES.map((p) => (
+                <button type="button" key={p.id} role="radio" aria-checked={p.id === pkgId}
+                  className={p.id === pkgId ? "on" : ""} onClick={() => choose(p.id)} disabled={phase === "waiting"}>
+                  <b>{p.label}</b><span>{money(p.amount)}</span>
+                </button>
+              ))}
+            </div>
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full bg-green-700 text-white p-2 rounded disabled:opacity-50"
-        >
-          {loading ? "Processing..." : `Pay KES ${price} via M-Pesa`}
-        </button>
-      </form>
+            <label>Your full name
+              <input value={buyerName} onChange={(e) => setBuyerName(e.target.value)} required minLength={2} disabled={phase === "waiting"} />
+            </label>
+            <label>M-Pesa phone number
+              <input type="tel" inputMode="tel" placeholder="0712 345 678" value={phone}
+                onChange={(e) => setPhone(e.target.value)} required disabled={phase === "waiting"} />
+            </label>
 
-      {statusMessage && (
-        <div className="mt-4 p-3 bg-gray-100 text-sm rounded">
-          <p>{statusMessage}</p>
-          {reference && <p className="text-xs text-gray-500 mt-1">Ref: {reference}</p>}
-        </div>
-      )}
-    </div>
+            {guests.map((g, i) => (
+              <fieldset key={i}>
+                <legend>Guest {i + 1}</legend>
+                <input placeholder="Guest full name" value={g.fullName} required minLength={2}
+                  onChange={(e) => setGuest(i, { fullName: e.target.value })} disabled={phase === "waiting"} />
+                <select value={g.department} onChange={(e) => setGuest(i, { department: e.target.value })} disabled={phase === "waiting"}>
+                  {DEPARTMENTS.map((d) => <option key={d}>{d}</option>)}
+                </select>
+              </fieldset>
+            ))}
+
+            <button className="buy-pay" type="submit" disabled={phase === "waiting"}>
+              {phase === "waiting" ? "Waiting for payment…" : `Pay ${money(pkg.amount)} with M-Pesa`}
+            </button>
+          </form>
+        )}
+
+        {message && phase !== "paid" && <p className={phase === "failed" ? "buy-msg bad" : "buy-msg"} role="status">{message}{reference && phase !== "form" ? ` (Ref ${reference})` : ""}</p>}
+      </section>
+    </main>
   );
 }

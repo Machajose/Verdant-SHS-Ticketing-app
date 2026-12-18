@@ -1,25 +1,21 @@
 // api/pay/callback.js
-import { createClient } from "@supabase/supabase-js";
+import crypto from "node:crypto";
+import { PACKAGES, DEPARTMENTS } from "../_lib/packages.js";
+import { getSupabase } from "../_lib/supabase.js";
 
-const PACKAGE_META = {
-  single:   { amount: 900,  guests: 1 },
-  couple:   { amount: 1700, guests: 2 },
-  group_3:  { amount: 2400, guests: 3 },
-  group_5:  { amount: 3900, guests: 5 },
-  alumni:   { amount: 1000, guests: 1 },
-  lecturer: { amount: 1500, guests: 1 },
-};
-
-function getSupabase() {
-  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) throw new Error("Supabase env vars missing");
-  return createClient(url, key, { auth: { persistSession: false } });
-}
+const PACKAGE_META = PACKAGES;
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" });
+  }
+
+  // Reject anything that does not carry our secret (callback URL contains ?token=...)
+  const expected = process.env.PAYHERO_CALLBACK_SECRET || "";
+  const given = String(req.query?.token || "");
+  const a = Buffer.from(given), b = Buffer.from(expected);
+  if (!expected || a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return res.status(401).json({ error: "Unauthorized" });
   }
 
   // Always return 200 to PayHero unless method is wrong, so it doesn't keep retrying.
@@ -114,7 +110,7 @@ export default async function handler(req, res) {
       console.error("Unknown package_type:", order.package_type);
       return res.status(200).json({ received: true, error: "unknown_package" });
     }
-    if (paidAmount > 0 && paidAmount < meta.amount) {
+    if (!(paidAmount >= meta.amount)) {
       console.error("Underpayment:", paidAmount, "expected", meta.amount);
       return res.status(200).json({ received: true, error: "amount_mismatch" });
     }
@@ -136,7 +132,7 @@ export default async function handler(req, res) {
       .insert({
         order_id: order.id,
         mpesa_code: normalizedReceipt,
-        amount: meta.amount,
+        amount: paidAmount,
         recorded_by: null, // public self-service flow (requires migration dropping NOT NULL)
       });
 
@@ -157,13 +153,7 @@ export default async function handler(req, res) {
     }
 
     // 7. Build attendee list from order.attendees saved at checkout
-    const validDepartments = [
-      "Medical Laboratory Sciences",
-      "Nursing",
-      "Clinical Medicine",
-      "Public Health",
-      "Community Health",
-    ];
+    const validDepartments = DEPARTMENTS;
 
     const rawAttendees =
       Array.isArray(order.attendees) && order.attendees.length === meta.guests
