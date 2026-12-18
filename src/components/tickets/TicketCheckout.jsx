@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { MIN_PAYMENT, limits, money, pollAttempt, postJson } from "../../lib/pay.js";
 
 const PACKAGES = [
   { id: "single", label: "Single", amount: 900, guests: 1 },
@@ -9,89 +10,74 @@ const PACKAGES = [
   { id: "lecturer", label: "Lecturer", amount: 1500, guests: 1 },
 ];
 const DEPARTMENTS = ["Medical Laboratory Sciences", "Nursing", "Clinical Medicine", "Public Health", "Community Health"];
-const money = (n) => "KSh " + Number(n).toLocaleString("en-KE");
 const blankGuests = (n) => Array.from({ length: n }, () => ({ fullName: "", department: DEPARTMENTS[0] }));
 
-// Public ticket purchase page, served at /buy. Talks only to our own /api/pay routes.
+// Public ticket purchase page at /buy. Talks only to our own /api/pay routes.
 export default function TicketCheckout() {
   const [pkgId, setPkgId] = useState("single");
   const pkg = PACKAGES.find((p) => p.id === pkgId);
+  const { min, max } = limits(pkg.amount);
   const [buyerName, setBuyerName] = useState("");
   const [phone, setPhone] = useState("");
   const [guests, setGuests] = useState(blankGuests(1));
-  const [phase, setPhase] = useState("form"); // form | waiting | paid | failed
+  const [amount, setAmount] = useState(String(pkg.amount));
+  const [phase, setPhase] = useState("form"); // form | waiting | done | failed
   const [message, setMessage] = useState("");
-  const [reference, setReference] = useState("");
-  const [passes, setPasses] = useState([]);
-  const timer = useRef(null);
-
-  useEffect(() => () => clearInterval(timer.current), []);
+  const [orderRef, setOrderRef] = useState("");
+  const [summary, setSummary] = useState(null);
+  const stop = useRef(null);
+  useEffect(() => () => stop.current && stop.current(), []);
 
   const choose = (id) => {
     const next = PACKAGES.find((p) => p.id === id);
     setPkgId(id);
+    setAmount(String(next.amount));
     setGuests((old) => blankGuests(next.guests).map((g, i) => old[i] || g));
   };
   const setGuest = (i, patch) => setGuests((old) => old.map((g, j) => (j === i ? { ...g, ...patch } : g)));
 
-  function poll(ref) {
-    let tries = 0;
-    clearInterval(timer.current);
-    timer.current = setInterval(async () => {
-      tries += 1;
-      try {
-        const r = await fetch(`/api/pay/status?reference=${encodeURIComponent(ref)}`);
-        const d = await r.json();
-        if (d.status === "paid") {
-          clearInterval(timer.current);
-          setPasses(d.passes || []);
-          setPhase("paid");
-          return;
-        }
-      } catch { /* keep trying */ }
-      if (tries >= 40) { // about 2 minutes
-        clearInterval(timer.current);
-        setPhase("failed");
-        setMessage("We did not receive a payment confirmation. If money left your M-Pesa, do not pay again. Contact the committee with this reference.");
-      }
-    }, 3000);
-  }
-
   async function pay(e) {
     e.preventDefault();
     setMessage("");
-    setPhase("waiting");
-    try {
-      const res = await fetch("/api/pay/initiate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ packageType: pkgId, buyerName, phone, attendees: guests }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.success) throw new Error(data.error || "Could not send the M-Pesa prompt.");
-      setReference(data.reference);
-      setMessage("Check your phone and enter your M-Pesa PIN.");
-      poll(data.reference);
-    } catch (err) {
-      setPhase("form");
-      setMessage(err.message);
+    const value = Math.round(Number(amount));
+    if (!Number.isFinite(value) || value < min || value > max) {
+      setMessage(`Enter an amount between ${money(min)} and ${money(max)}.`);
+      return;
     }
+    setPhase("waiting");
+    const { ok, data } = await postJson("/api/pay/initiate", { packageType: pkgId, buyerName, phone, attendees: guests, amount: value });
+    if (!ok || !data.success) {
+      setPhase("form");
+      setMessage(data.error || "Could not send the M-Pesa prompt.");
+      return;
+    }
+    setOrderRef(data.orderReference);
+    setMessage("Check your phone and enter your M-Pesa PIN.");
+    stop.current = pollAttempt(data.attemptReference, (r) => {
+      if (r.status === "success") { setSummary(r.summary); setPhase("done"); }
+      else if (r.status === "failed") { setPhase("failed"); setMessage("The payment was cancelled or did not go through. You have not been charged. Try again."); }
+      else { setPhase("failed"); setMessage("We did not receive a confirmation. If money left your M-Pesa, do not pay again. Contact the committee with your reference."); }
+    });
   }
 
-  const shell = "buy-shell";
   return (
-    <main className={shell}>
+    <main className="buy-shell">
       <section className="buy-card">
         <div className="buy-mark">SHS<span>✳</span></div>
         <small>SHS GALA NIGHT · 19 MARCH 2027</small>
         <h1>Get your pass.</h1>
 
-        {phase === "paid" ? (
+        {phase === "done" && summary ? (
           <div className="buy-done">
-            <h2>Payment received</h2>
-            <p>Your pass{passes.length > 1 ? "es are" : " is"} confirmed. Keep your ticket code{passes.length > 1 ? "s" : ""} for entry:</p>
-            <ul>{passes.map((p) => <li key={p.ticket_code}><b>{p.ticket_code}</b> · {p.full_name}</li>)}</ul>
-            <p className="buy-note">Reference {reference}. Take a screenshot of this page.</p>
+            <h2>{summary.fullyPaid ? "Payment complete" : "Deposit received"}</h2>
+            <p>Your order reference is <b className="buy-ref">{orderRef}</b>. Save it.</p>
+            {summary.fullyPaid ? (
+              <p>Your pass{summary.passes.length > 1 ? "es are" : " is"} confirmed.</p>
+            ) : (
+              <p>You have paid {money(summary.paid)} of {money(summary.due)}. Balance <b>{money(summary.balance)}</b> is due by <b>{summary.deadline}</b>. Your pass becomes valid for entry once it is fully paid.</p>
+            )}
+            <ul>{summary.passes.map((p) => <li key={p.ticket_code}><b>{p.ticket_code}</b> · {p.full_name}</li>)}</ul>
+            <p className="buy-note">Pay the balance or see your QR pass any time at <a href="/my-pass">/my-pass</a> using your reference and phone number.</p>
           </div>
         ) : (
           <form onSubmit={pay}>
@@ -123,13 +109,27 @@ export default function TicketCheckout() {
               </fieldset>
             ))}
 
+            <label>How much do you want to pay now? (KSh)
+              <input type="number" inputMode="numeric" min={min} max={max} step="1" value={amount}
+                onChange={(e) => setAmount(e.target.value)} required disabled={phase === "waiting"} />
+            </label>
+            <div className="buy-quick">
+              <button type="button" onClick={() => setAmount(String(max))} disabled={phase === "waiting"}>Full {money(max)}</button>
+              {min < max && <button type="button" onClick={() => setAmount(String(min))} disabled={phase === "waiting"}>Minimum {money(min)}</button>}
+            </div>
+            <p className="buy-note">You can pay in parts, from {money(MIN_PAYMENT)} at a time. The full amount is due by 5 March 2027.</p>
+
             <button className="buy-pay" type="submit" disabled={phase === "waiting"}>
-              {phase === "waiting" ? "Waiting for payment…" : `Pay ${money(pkg.amount)} with M-Pesa`}
+              {phase === "waiting" ? "Waiting for payment…" : `Pay ${money(Number(amount) || 0)} with M-Pesa`}
             </button>
           </form>
         )}
 
-        {message && phase !== "paid" && <p className={phase === "failed" ? "buy-msg bad" : "buy-msg"} role="status">{message}{reference && phase !== "form" ? ` (Ref ${reference})` : ""}</p>}
+        {message && phase !== "done" && (
+          <p className={phase === "failed" ? "buy-msg bad" : "buy-msg"} role="status">
+            {message}{orderRef && phase !== "form" ? ` (Order ${orderRef})` : ""}
+          </p>
+        )}
       </section>
     </main>
   );

@@ -26,3 +26,14 @@ export function normalizePhone(input) {
   else if (/^[17]\d{8}$/.test(p)) p = "254" + p;
   return /^254[17]\d{8}$/.test(p) ? p : null;
 }
+
+// Instalments: smallest payment allowed (or the remaining balance if it is lower)
+export const MIN_PAYMENT = 300;
+// Full balance is expected two weeks before the gala (19 March 2027)
+export const BALANCE_DEADLINE = "5 March 2027";
+
+export function paymentLimits(remaining) {
+  const max = Math.round(remaining);
+  const min = Math.min(MIN_PAYMENT, max);
+  return { min, max };
+}

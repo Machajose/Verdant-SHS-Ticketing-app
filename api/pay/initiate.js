@@ -1,9 +1,11 @@
 // POST /api/pay/initiate
-// Body: { packageType, buyerName, phone, attendees: [{fullName, department}] }
-// The server decides the price. The browser never sends an amount.
+// New purchase:  { packageType, buyerName, phone, attendees, amount? }
+// Pay a balance: { orderReference, phone: <order phone>, amount? }
+// The server decides prices and limits. The browser only suggests an amount.
 import crypto from "node:crypto";
-import { EVENT_ID, PACKAGES, DEPARTMENTS, normalizePhone } from "../_lib/packages.js";
+import { EVENT_ID, PACKAGES, DEPARTMENTS, normalizePhone, paymentLimits } from "../_lib/packages.js";
 import { getSupabase } from "../_lib/supabase.js";
+import { orderSummary } from "../_lib/orders.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
@@ -21,67 +23,103 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: "Payments are not configured yet." });
   }
 
-  const { packageType, buyerName, phone, attendees } = req.body || {};
-  const pkg = PACKAGES[packageType];
-  if (!pkg) return res.status(400).json({ error: "Choose a ticket type." });
-
-  const name = String(buyerName || "").trim();
-  if (name.length < 2 || name.length > 100) return res.status(400).json({ error: "Enter your full name." });
-
-  const msisdn = normalizePhone(phone);
+  const body = req.body || {};
+  const msisdn = normalizePhone(body.phone);
   if (!msisdn) return res.status(400).json({ error: "Enter a valid Safaricom number, e.g. 0712345678." });
-
-  if (!Array.isArray(attendees) || attendees.length !== pkg.guests) {
-    return res.status(400).json({ error: `Enter all ${pkg.guests} guest name(s).` });
-  }
-  const cleanAttendees = [];
-  for (const a of attendees) {
-    const fullName = String(a?.fullName || "").trim();
-    if (fullName.length < 2 || fullName.length > 100) return res.status(400).json({ error: "Each guest needs a full name." });
-    if (!DEPARTMENTS.includes(a?.department)) return res.status(400).json({ error: "Each guest needs a department." });
-    cleanAttendees.push({ fullName, department: a.department });
-  }
-
-  const reference = `GALA-${crypto.randomBytes(6).toString("hex").toUpperCase()}`;
 
   try {
     const supabase = getSupabase();
-    const { error: orderErr } = await supabase.from("shs_gala_orders").insert({
-      event_id: EVENT_ID,
-      package_type: packageType,
-      guest_count: pkg.guests,
-      amount_due: pkg.amount,
-      payment_status: "pending",
-      external_reference: reference,
-      phone: msisdn,
-      buyer_name: name,
-      attendees: cleanAttendees,
-    });
-    if (orderErr) {
-      console.error("Order insert failed:", orderErr);
-      return res.status(500).json({ error: "Could not start your order. Please try again." });
+    let order;
+    let remaining;
+    let buyerName = String(body.buyerName || "").trim();
+
+    if (body.orderReference) {
+      // ---- Pay the balance on an existing order ----
+      const { data } = await supabase.from("shs_gala_orders").select("*")
+        .eq("external_reference", String(body.orderReference).trim().toUpperCase()).maybeSingle();
+      if (!data) return res.status(404).json({ error: "We could not find that order." });
+      order = data;
+      buyerName = order.buyer_name || "Gala guest";
+      const summary = await orderSummary(supabase, order);
+      if (summary.fullyPaid) return res.status(400).json({ error: "This order is already fully paid." });
+      remaining = summary.balance;
+    } else {
+      // ---- New purchase ----
+      const pkg = PACKAGES[body.packageType];
+      if (!pkg) return res.status(400).json({ error: "Choose a ticket type." });
+      if (buyerName.length < 2 || buyerName.length > 100) return res.status(400).json({ error: "Enter your full name." });
+      const attendees = body.attendees;
+      if (!Array.isArray(attendees) || attendees.length !== pkg.guests) {
+        return res.status(400).json({ error: `Enter all ${pkg.guests} guest name(s).` });
+      }
+      const cleanAttendees = [];
+      for (const a of attendees) {
+        const fullName = String(a?.fullName || "").trim();
+        if (fullName.length < 2 || fullName.length > 100) return res.status(400).json({ error: "Each guest needs a full name." });
+        if (!DEPARTMENTS.includes(a?.department)) return res.status(400).json({ error: "Each guest needs a department." });
+        cleanAttendees.push({ fullName, department: a.department });
+      }
+      const early = paymentLimits(pkg.amount);
+      const wanted = body.amount === undefined || body.amount === "" ? early.max : Math.round(Number(body.amount));
+      if (!Number.isFinite(wanted) || wanted < early.min || wanted > early.max) {
+        return res.status(400).json({ error: `Enter an amount between KSh ${early.min} and KSh ${early.max}.` });
+      }
+      const orderRef = `GALA-${crypto.randomBytes(6).toString("hex").toUpperCase()}`;
+      const { data, error } = await supabase.from("shs_gala_orders").insert({
+        event_id: EVENT_ID,
+        package_type: body.packageType,
+        guest_count: pkg.guests,
+        amount_due: pkg.amount,
+        payment_status: "pending",
+        external_reference: orderRef,
+        phone: msisdn,
+        buyer_name: buyerName,
+        attendees: cleanAttendees,
+      }).select("*").single();
+      if (error) {
+        console.error("Order insert failed:", error);
+        return res.status(500).json({ error: "Could not start your order. Please try again." });
+      }
+      order = data;
+      remaining = pkg.amount;
+    }
+
+    // ---- Amount for this payment ----
+    const { min, max } = paymentLimits(remaining);
+    const requested = body.amount === undefined || body.amount === "" ? max : Math.round(Number(body.amount));
+    if (!Number.isFinite(requested) || requested < min || requested > max) {
+      return res.status(400).json({ error: `Enter an amount between KSh ${min} and KSh ${max}.` });
+    }
+
+    // ---- One attempt per STK push ----
+    const attemptRef = `PAY-${crypto.randomBytes(6).toString("hex").toUpperCase()}`;
+    const { error: attErr } = await supabase.from("shs_gala_payment_attempts")
+      .insert({ order_id: order.id, reference: attemptRef, amount: requested });
+    if (attErr) {
+      console.error("Attempt insert failed:", attErr);
+      return res.status(500).json({ error: "Could not start your payment. Please try again." });
     }
 
     const response = await fetch("https://backend.payhero.co.ke/api/v2/payments", {
       method: "POST",
       headers: { Authorization: `Basic ${authToken}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        amount: pkg.amount,
+        amount: requested,
         phone_number: msisdn,
         channel_id: channelId,
         provider: "m-pesa",
-        external_reference: reference,
-        customer_name: name,
+        external_reference: attemptRef,
+        customer_name: buyerName,
         callback_url: `https://${req.headers.host}/api/pay/callback?token=${encodeURIComponent(callbackSecret)}`,
       }),
     });
     const data = await response.json().catch(() => ({}));
     console.log("PayHero initiate response:", response.status, JSON.stringify(data));
-
     if (!response.ok) {
+      await supabase.from("shs_gala_payment_attempts").update({ status: "failed" }).eq("reference", attemptRef);
       return res.status(502).json({ error: "The M-Pesa request was not accepted. Please try again." });
     }
-    return res.status(200).json({ success: true, reference, amount: pkg.amount });
+    return res.status(200).json({ success: true, orderReference: order.external_reference, attemptReference: attemptRef, amount: requested });
   } catch (err) {
     console.error("Initiate fatal error:", err);
     return res.status(500).json({ error: "Payment initiation failed. Please try again." });
