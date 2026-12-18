@@ -12,6 +12,12 @@ export default async function handler(req, res) {
   const channelId = Number(process.env.PAYHERO_CHANNEL_ID);
   const callbackSecret = process.env.PAYHERO_CALLBACK_SECRET;
   if (!authToken || !channelId || !callbackSecret) {
+    const missing = [
+      !authToken && "PAYHERO_AUTH_TOKEN",
+      !channelId && "PAYHERO_CHANNEL_ID (missing or not a number)",
+      !callbackSecret && "PAYHERO_CALLBACK_SECRET",
+    ].filter(Boolean);
+    console.error("Payment config missing:", missing.join(", "), "| env:", process.env.VERCEL_ENV);
     return res.status(500).json({ error: "Payments are not configured yet." });
   }
 
