@@ -1,66 +1,98 @@
 import QRCode from "qrcode";
-const DATE_CHIP="FRI 19 MARCH 2027 · 6 PM";
-const VENUE_CHIP="STANLEY HAVENS HOTEL";
-const DRESS_CHIP="FORMAL VOGUE & A TOUCH OF WHITE";
-const LIME="#d6ff3f", INK="#0a0f0c", PANEL="#121913", LINE="#46564b", TEXT="#f6f7f2", MUTED="#a9b3ab";
+// Poster palette: deep emerald with gold, cream stub.
+const GOLD="#e8c46a", GOLD_HI="#fff0b8", GOLD_LO="#b98a2e", CREAM="#fbf4df", EM_DK="#06261b", EM_MID="#0f5a3c", EM_LT="#177a52", TEXT="#f6efd8", MUTED="#bcd6c3";
+const SERIF="Cinzel, Georgia, serif", BODY="'Cormorant Garamond', Georgia, serif", SCRIPT="'Great Vibes', 'Brush Script MT', cursive";
 
-// Draws the admission pass (near-black with lime accents, matching the app's look).
-// Corners and ticket notches are transparent.
+async function loadFonts(){
+  if(!document.fonts?.load)return;
+  try{await Promise.all(["700 40px Cinzel","500 40px Cinzel","italic 600 30px 'Cormorant Garamond'","600 30px 'Cormorant Garamond'","120px 'Great Vibes'"].map(f=>document.fonts.load(f)))}catch{}
+}
+
+// Draws the admission pass: emerald ticket with a gold frame, a details block, the
+// welcome message and a cream stub with the QR. Corners and notches are transparent.
 export async function renderTicketCanvas(event,ticket,message){
-  const W=1776,H=1020,split=1320,cx=1548;
+  await loadFonts();
+  const W=1776,H=1020,split=1330,cx=1553;
   const canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
   const c=canvas.getContext("2d");if(!c)throw new Error("Could not create ticket image.");
   const spaced=(px)=>{if("letterSpacing" in c)c.letterSpacing=px+"px"};
   const paid=ticket.payment_status==="paid"||ticket.payment_status==="confirmed";
-  c.save();c.beginPath();c.roundRect(0,0,W,H,40);c.clip();
-  // face
-  c.fillStyle=INK;c.fillRect(0,0,W,H);
-  const glow=c.createRadialGradient(1050,160,0,1050,160,760);glow.addColorStop(0,"rgba(214,255,63,.09)");glow.addColorStop(1,"rgba(214,255,63,0)");c.fillStyle=glow;c.fillRect(0,0,split,H);
-  c.fillStyle="rgba(255,255,255,.07)";for(let x=40;x<split;x+=30)for(let y=40;y<H;y+=30){c.fillRect(x,y,2,2)}
-  // header
-  c.fillStyle=LIME;c.beginPath();c.roundRect(74,66,14,48,7);c.fill();
-  c.textAlign="left";spaced(1);c.fillStyle="#dfe3de";c.font="700 24px Arial";c.fillText("MURANG’A UNIVERSITY  /  SCHOOL OF HEALTH SCIENCES",112,100,1160);spaced(0);
-  c.fillStyle=LIME;c.font="700 38px Arial";c.fillText("SHS",76,196);
-  c.fillStyle=TEXT;c.font="700 176px Georgia";c.fillText("Gala",70,352);
-  c.fillStyle=LIME;c.beginPath();c.roundRect(78,378,300,9,4.5);c.fill();
-  spaced(2);c.fillStyle=TEXT;c.font="700 44px Arial";c.fillText("HEALING HANDS. ELEGANT HEARTS.",76,462,1160);spaced(0);
-  // chips
-  let x=76;c.font="700 18px Arial";spaced(1);
-  for(const label of [DATE_CHIP,VENUE_CHIP,DRESS_CHIP]){
-    const w=c.measureText(label).width+66;
-    c.fillStyle="#131a15";c.beginPath();c.roundRect(x,498,w,46,23);c.fill();
-    c.strokeStyle="#3c4a41";c.lineWidth=2;c.stroke();
-    c.fillStyle=LIME;c.beginPath();c.arc(x+24,521,6,0,Math.PI*2);c.fill();
-    c.fillStyle=TEXT;c.fillText(label,x+42,527);
-    x+=w+16;
-  }
-  spaced(0);
-  if(!paid){c.fillStyle="#8a2c1f";c.beginPath();c.roundRect(76,562,560,42,10);c.fill();c.fillStyle="#fff";c.font="700 19px Arial";c.fillText("PAYMENT PENDING · NOT VALID FOR ENTRY",96,590,520)}
-  // guest card with lime offset shadow
-  c.fillStyle=LIME;c.beginPath();c.roundRect(86,652,1176,300,24);c.fill();
-  c.fillStyle=PANEL;c.beginPath();c.roundRect(74,640,1176,300,24);c.fill();c.strokeStyle=LINE;c.lineWidth=2;c.stroke();
-  spaced(2);c.font="700 20px Arial";
-  const chip=ticket.ticketType.toUpperCase(),chipW=c.measureText(chip).width+38;
-  c.fillStyle=LIME;c.beginPath();c.roundRect(110,676,chipW,38,19);c.fill();
-  c.fillStyle=INK;c.fillText(chip,129,702);
-  c.fillStyle=MUTED;c.font="600 20px Arial";
-  c.fillText((ticket.department+"   ·   "+ticket.ticketId).toUpperCase(),110+chipW+22,702,1090-chipW-22);spaced(0);
-  c.fillStyle=TEXT;c.font="700 68px Georgia";c.fillText(ticket.fullName.slice(0,30),108,800,1090);
-  c.fillStyle=MUTED;c.font="italic 500 29px Georgia";
-  drawWrappedText(c,message,110,862,1090,40,2);
-  // stub
-  c.fillStyle="#0e1410";c.fillRect(split,0,W-split,H);
-  c.strokeStyle=LINE;c.lineWidth=3;c.setLineDash([10,10]);c.beginPath();c.moveTo(split,34);c.lineTo(split,H-34);c.stroke();c.setLineDash([]);
-  c.textAlign="center";spaced(5);c.fillStyle=LIME;c.font="700 26px Arial";c.fillText("ADMIT ONE",cx,170);spaced(0);
-  c.fillStyle="#fff";c.beginPath();c.roundRect(1388,236,320,320,24);c.fill();c.strokeStyle=LIME;c.lineWidth=6;c.stroke();
-  const qr=await QRCode.toDataURL(ticket.token,{width:300,margin:1,errorCorrectionLevel:"H",color:{dark:"#0a0f0c",light:"#ffffff"}});
-  c.drawImage(await loadImage(qr),1403,251,290,290);
-  spaced(3);c.fillStyle="#e8ece7";c.font="700 22px Arial";c.fillText("SCAN AT THE DOOR",cx,622);spaced(0);
-  c.fillStyle=LIME;c.font="700 36px Arial";c.fillText(ticket.ticketId,cx,684);
-  c.fillStyle=MUTED;c.font="600 20px Arial";c.fillText(ticket.guestCount+" "+(ticket.guestCount===1?"ADMISSION":"ADMISSIONS"),cx,728);
-  c.fillStyle="#6f7b73";c.font="16px Arial";c.fillText("Keep this pass ready on arrival",cx,H-78);
-  // ticket notches (transparent)
-  c.globalCompositeOperation="destination-out";[0,H].forEach(y=>{c.beginPath();c.arc(split,y,28,0,Math.PI*2);c.fill()});
+  const goldGrad=(x0,y0,x1,y1)=>{const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,GOLD_HI);g.addColorStop(.5,GOLD);g.addColorStop(1,GOLD_LO);return g};
+  c.save();c.beginPath();c.roundRect(0,0,W,H,36);c.clip();
+
+  // ---- main face: emerald
+  const bg=c.createLinearGradient(0,0,split,H);bg.addColorStop(0,EM_LT);bg.addColorStop(.45,EM_MID);bg.addColorStop(1,EM_DK);
+  c.fillStyle=bg;c.fillRect(0,0,split,H);
+  // soft fabric-like contour lines
+  c.strokeStyle="rgba(255,255,255,.05)";c.lineWidth=2;
+  for(let i=0;i<16;i++){c.beginPath();for(let x=0;x<=split;x+=24){const y=80+i*64+Math.sin(x/170+i*.6)*26;x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
+  // gold double frame
+  c.strokeStyle=goldGrad(0,0,split,H);c.lineWidth=4;c.beginPath();c.roundRect(30,30,split-60,H-60,20);c.stroke();
+  c.lineWidth=1.5;c.beginPath();c.roundRect(42,42,split-84,H-84,14);c.stroke();
+
+  // ---- header
+  c.textAlign="center";const mx=(split)/2;
+  c.fillStyle=GOLD;c.font="500 25px "+SERIF;spaced(5);c.fillText("SCHOOL OF HEALTH SCIENCES",mx,106,1100);spaced(0);
+  c.font="italic 600 30px "+BODY;c.fillStyle="#d9ead9";c.fillText("Murang’a University of Technology",mx,146,1100);
+  c.fillStyle=goldGrad(0,150,0,330);c.textAlign="left";
+  c.font="190px "+SCRIPT;const gw=c.measureText("Gala").width;
+  c.font="700 62px "+SERIF;spaced(10);const nw=c.measureText("NIGHT").width;spaced(0);
+  const gap=34,x0=mx-(gw+gap+nw)/2;
+  c.font="190px "+SCRIPT;c.fillText("Gala",x0,318);
+  c.font="700 62px "+SERIF;spaced(10);c.fillText("NIGHT",x0+gw+gap,318);spaced(0);c.textAlign="center";
+  c.font="italic 600 36px "+BODY;c.fillStyle=TEXT;c.fillText("“Healing Hands, Elegant Hearts”",mx,382,1100);
+  // gold divider with diamond
+  c.strokeStyle=GOLD;c.lineWidth=2;c.beginPath();c.moveTo(150,420);c.lineTo(mx-26,420);c.moveTo(mx+26,420);c.lineTo(split-150,420);c.stroke();
+  c.fillStyle=GOLD;c.beginPath();c.moveTo(mx,404);c.lineTo(mx+14,420);c.lineTo(mx,436);c.lineTo(mx-14,420);c.closePath();c.fill();
+
+  // ---- details row (date / time / venue)
+  const cols=[["DATE","Fri 19 March 2027"],["TIME","6 PM till late"],["VENUE","Stanley Havens Hotel"]];
+  const colW=(split-200)/3;
+  cols.forEach(([k,v],i)=>{const x=100+colW*i+colW/2;
+    c.fillStyle=GOLD;c.font="700 18px "+SERIF;spaced(4);c.fillText(k,x,472);spaced(0);
+    c.fillStyle=TEXT;c.font="600 36px "+BODY;c.fillText(v,x,516,colW-30);
+    if(i)  {c.strokeStyle="rgba(232,196,106,.45)";c.lineWidth=1.5;c.beginPath();c.moveTo(100+colW*i,450);c.lineTo(100+colW*i,530);c.stroke()}
+  });
+
+  // ---- guest card
+  c.fillStyle="rgba(3,28,19,.78)";c.beginPath();c.roundRect(96,560,split-192,300,18);c.fill();
+  c.strokeStyle=goldGrad(96,560,split-96,860);c.lineWidth=3;c.stroke();
+  c.textAlign="left";
+  const chip=ticket.ticketType.toUpperCase();c.font="700 20px "+SERIF;spaced(3);
+  const chipW=c.measureText(chip).width+44;
+  c.fillStyle=goldGrad(130,584,130+chipW,626);c.beginPath();c.roundRect(130,584,chipW,42,21);c.fill();
+  c.fillStyle=EM_DK;c.fillText(chip,152,613);spaced(0);
+  c.fillStyle=MUTED;c.font="600 24px "+SERIF;spaced(2);
+  c.fillText((ticket.department+"  ·  "+ticket.ticketId).toUpperCase(),130+chipW+24,613,split-260-chipW-24);spaced(0);
+  c.fillStyle="#fffbe9";c.font="700 66px "+SERIF;c.fillText(ticket.fullName.slice(0,28),128,712,split-256);
+  c.strokeStyle="rgba(232,196,106,.4)";c.lineWidth=1.5;c.beginPath();c.moveTo(130,738);c.lineTo(split-130,738);c.stroke();
+  c.fillStyle="#e6f0e4";c.font="italic 600 31px "+BODY;
+  drawWrappedText(c,message,130,784,split-260,40,2);
+  // dress code strip
+  c.textAlign="center";c.fillStyle=GOLD;c.font="700 20px "+SERIF;spaced(4);
+  c.fillText("DRESS CODE: FORMAL VOGUE & A TOUCH OF WHITE",mx,920,split-160);spaced(0);
+
+  if(!paid){c.save();c.fillStyle="#8a2c1f";c.beginPath();c.roundRect(96,950,split-192,34,8);c.fill();c.fillStyle="#fff";c.font="700 18px Arial";spaced(1);c.fillText("PAYMENT PENDING · NOT VALID FOR ENTRY",mx,973);spaced(0);c.restore()}
+
+  // ---- stub: cream
+  c.fillStyle=CREAM;c.fillRect(split,0,W-split,H);
+  c.strokeStyle="#c9a24a";c.lineWidth=3;c.beginPath();c.roundRect(split+30,30,W-split-60,H-60,16);c.stroke();
+  // perforation
+  c.fillStyle="#b9953f";for(let y=70;y<H-60;y+=26){c.beginPath();c.arc(split,y,4,0,Math.PI*2);c.fill()}
+  c.textAlign="center";c.fillStyle=EM_MID;c.font="700 38px "+SERIF;spaced(8);c.fillText("ADMIT",cx,138);c.fillText("ONE",cx,186);spaced(0);
+  c.fillStyle=EM_DK;c.beginPath();c.roundRect(cx-165,226,330,330,18);c.fill();
+  c.fillStyle="#fff";c.beginPath();c.roundRect(cx-150,241,300,300,10);c.fill();
+  const qr=await QRCode.toDataURL(ticket.token,{width:300,margin:1,errorCorrectionLevel:"H",color:{dark:"#06261b",light:"#ffffff"}});
+  c.drawImage(await loadImage(qr),cx-140,251,280,280);
+  c.fillStyle=EM_MID;c.font="700 22px "+SERIF;spaced(4);c.fillText("SCAN AT THE DOOR",cx,606);spaced(0);
+  c.fillStyle=EM_DK;c.font="700 40px "+SERIF;spaced(2);c.fillText(ticket.ticketId,cx,672);spaced(0);
+  c.fillStyle="#6b5a2a";c.font="700 22px "+SERIF;spaced(3);c.fillText(ticket.guestCount+" "+(ticket.guestCount===1?"ADMISSION":"ADMISSIONS"),cx,718);spaced(0);
+  c.fillStyle=goldGrad(cx-60,0,cx+60,0);c.fillRect(cx-60,750,120,3);
+  c.fillStyle="#6f6a55";c.font="italic 600 24px "+BODY;c.fillText("Keep this pass ready on arrival",cx,800);
+  c.fillStyle="#6f6a55";c.font="600 20px "+BODY;c.fillText("shsgalanight@gmail.com",cx,H-86);
+
+  // ---- ticket notches (transparent)
+  c.globalCompositeOperation="destination-out";[0,H].forEach(y=>{c.beginPath();c.arc(split,y,30,0,Math.PI*2);c.fill()});
   c.restore();
   return canvas;
 }
