@@ -7,14 +7,16 @@ import crypto from "node:crypto";
 import { EVENT_ID, PACKAGES, DEPARTMENTS, normalizePhone, paymentLimits } from "../_lib/packages.js";
 import { getSupabase } from "../_lib/supabase.js";
 import { orderSummary } from "../_lib/orders.js";
+import { buniConfigured, buniStkPush } from "../_lib/buni.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
+  const useBuni = String(process.env.PAYMENT_PROVIDER || "").toLowerCase() === "buni";
   const authToken = process.env.PAYHERO_AUTH_TOKEN;
   const channelId = Number(process.env.PAYHERO_CHANNEL_ID);
   const callbackSecret = process.env.PAYHERO_CALLBACK_SECRET;
-  if (!authToken || !channelId || !callbackSecret) {
+  if (useBuni ? (!buniConfigured() || !callbackSecret) : (!authToken || !channelId || !callbackSecret)) {
     const missing = [
       !authToken && "PAYHERO_AUTH_TOKEN",
       !channelId && "PAYHERO_CHANNEL_ID (missing or not a number)",
@@ -104,6 +106,19 @@ export default async function handler(req, res) {
     if (attErr) {
       console.error("Attempt insert failed:", attErr);
       return res.status(500).json({ error: "Could not start your payment. Please try again." });
+    }
+
+    if (useBuni) {
+      const callbackUrl = `https://${req.headers.host}/api/pay/callback?token=${encodeURIComponent(callbackSecret)}&ref=${attemptRef}`;
+      let result;
+      try { result = await buniStkPush({ phone: msisdn, amount: requested, reference: attemptRef, callbackUrl }); }
+      catch (e) { console.error("Buni request error:", e.message); result = { ok: false, status: 0, data: {} }; }
+      console.log("Buni initiate response:", result.status, JSON.stringify(result.data));
+      if (!result.ok) {
+        await supabase.from("shs_gala_payment_attempts").update({ status: "failed" }).eq("reference", attemptRef);
+        return res.status(502).json({ error: "The M-Pesa request was not accepted. Please try again." });
+      }
+      return res.status(200).json({ success: true, orderReference: order.external_reference, attemptReference: attemptRef, amount: requested });
     }
 
     const response = await fetch("https://backend.payhero.co.ke/api/v2/payments", {

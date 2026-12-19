@@ -18,13 +18,19 @@ export default async function handler(req, res) {
   try {
     const body = req.body || {};
     console.log("PayHero callback body:", JSON.stringify(body));
-    const payload = body.response || body;
+    // Buni (Safaricom style): { Body: { stkCallback: { ResultCode, CallbackMetadata: { Item: [...] } } } }
+    const stk = body.Body?.stkCallback || body.stkCallback || null;
+    const md = {};
+    for (const it of stk?.CallbackMetadata?.Item || []) md[it.Name] = it.Value;
+    const payload = stk
+      ? { ResultCode: stk.ResultCode, Amount: md.Amount, MpesaReceiptNumber: md.MpesaReceiptNumber, external_reference: String(req.query?.ref || "") }
+      : (body.response || body);
 
     const ref = payload.external_reference || payload.ExternalReference || payload.reference || body.external_reference || body.reference;
     const resultCode = payload.result_code ?? payload.ResultCode ?? payload.status_code ?? null;
     const receipt = payload.mpesa_receipt_number || payload.MpesaReceiptNumber || payload.mpesa_code || payload.transaction_code || null;
     const paidAmount = Number(payload.amount ?? payload.Amount ?? payload.trans_amount ?? 0);
-    const isSuccess =
+    const isSuccess = !!stk && Number(stk.ResultCode) === 0 ||
       (resultCode !== null && Number(resultCode) === 0) ||
       String(payload.status || "").toLowerCase() === "success" ||
       String(body.status || "").toLowerCase() === "success";
