@@ -77,7 +77,7 @@ export default function TicketCheckout() {
             {summary.fullyPaid ? (
               <p>Your pass{summary.passes.length > 1 ? "es are" : " is"} confirmed.</p>
             ) : (
-              <p>You have paid {money(summary.paid)} of {money(summary.due)}. Balance <b>{money(summary.balance)}</b> is due by <b>{summary.deadline}</b>. Your pass becomes valid for entry once it is fully paid.</p>
+              <p>You have paid {money(summary.paid)} of {money(summary.due)}. Balance <b>{money(summary.balance)}</b> is still to be paid. Your pass becomes valid for entry once it is fully paid.</p>
             )}
             <ul>{summary.passes.map((p) => <li key={p.ticket_code}><b>{p.ticket_code}</b> · {p.full_name}</li>)}</ul>
             <p className="buy-note">Once your order is fully paid, your ticket is emailed to you automatically. Check your spam folder if you do not see it.</p>
@@ -128,7 +128,7 @@ export default function TicketCheckout() {
               <button type="button" onClick={() => setAmount(String(max))} disabled={phase === "waiting"}>Full {money(max)}</button>
               {min < max && <button type="button" onClick={() => setAmount(String(min))} disabled={phase === "waiting"}>Minimum {money(min)}</button>}
             </div>
-            <p className="buy-note">You can pay in parts, from {money(minPay)} at a time. The full amount is due by 5 March 2027.</p>
+            <p className="buy-note">You can pay in parts, from {money(minPay)} at a time.</p>
 
             <button className="buy-pay" type="submit" disabled={phase === "waiting"}>
               {phase === "waiting" ? "Waiting for payment…" : `Pay ${money(Number(amount) || 0)} with M-Pesa`}

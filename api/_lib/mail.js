@@ -1,5 +1,5 @@
 import nodemailer from "nodemailer";
-import { PACKAGES, BALANCE_DEADLINE } from "./packages.js";
+import { PACKAGES } from "./packages.js";
 
 const SITE = () => (process.env.SITE_URL || "https://shs-tickets.vercel.app").replace(/\/+$/, "");
 export const isEmail = (v) => /^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(String(v || "").trim()) && String(v).length <= 120;
@@ -9,6 +9,11 @@ function transport() {
   const user = process.env.GMAIL_USER, pass = process.env.GMAIL_APP_PASSWORD;
   if (!user || !pass) return null;
   return { user, t: nodemailer.createTransport({ service: "gmail", auth: { user, pass } }) };
+}
+
+function plain(name, intro, passes) {
+  return `Hello ${name},\n\n${intro}\n\n` + passes.map((p) => `${p.full_name} (${p.ticket_code}): ${SITE()}/my-pass?pass=${p.qr_token}`).join("\n") +
+    "\n\nFriday 19 March 2027, 6 PM till late\nStanley Havens Hotel, Murang'a\nDress code: Formal Vogue & a touch of white\n\nShow the QR code on your ticket at the door.\nSHS Gala Night committee, 0114655750";
 }
 
 function html(name, intro, passes) {
@@ -41,7 +46,7 @@ export async function sendPassEmails(order, passes) {
   const send = (to, name, intro, list, subject) => {
     if (!isEmail(to) || sentTo.has(to.toLowerCase())) return;
     sentTo.add(to.toLowerCase());
-    jobs.push(mail.t.sendMail({ from, to, replyTo: mail.user, subject, html: html(name, intro, list) })
+    jobs.push(mail.t.sendMail({ from, to, replyTo: mail.user, subject, html: html(name, intro, list), text: plain(name, intro, list) })
       .catch((e) => console.error("Email failed for", to, e.message)));
   };
   // guests with their own address
@@ -75,12 +80,13 @@ export async function sendReceiptEmail(order, { amount, paid, due, code }) {
       <tr><td>Paid so far</td><td align="right">${money(paid)} of ${money(due)}</td></tr>
       <tr><td>Balance</td><td align="right"><b>${money(balance)}</b></td></tr>
     </table>
-    <p style="font:15px/1.5 Georgia,serif;margin:0 0 16px">Please clear the balance by <b>${esc(BALANCE_DEADLINE)}</b>. Your ticket is emailed to you as soon as the order is fully paid.</p>
+    <p style="font:15px/1.5 Georgia,serif;margin:0 0 16px">Your ticket is emailed to you as soon as the order is fully paid.</p>
     <a href="${SITE()}/my-pass" style="display:inline-block;background:#e8c46a;color:#06261b;font:700 14px Arial,sans-serif;padding:11px 20px;border-radius:24px;text-decoration:none">Pay the balance</a>
     <p style="font:13px/1.5 Arial,sans-serif;color:#bcd6c3;margin:16px 0 0">Use your order reference and the phone number you paid with. Questions? Call 0114655750.</p>
   </td></tr></table></div>`;
   try {
-    await mail.t.sendMail({ from: `"SHS Gala Night" <${mail.user}>`, to, replyTo: mail.user, subject: `Payment received · balance ${money(balance)}`, html: body });
+    await mail.t.sendMail({ from: `"SHS Gala Night" <${mail.user}>`, to, replyTo: mail.user, subject: `Payment received · balance ${money(balance)}`, html: body,
+      text: `Hello ${order.buyer_name || "there"},\n\nWe received your payment of ${money(amount)} (M-Pesa ${code}).\nOrder ${order.external_reference}: paid ${money(paid)} of ${money(due)}. Balance ${money(balance)}.\nPay the balance any time at ${SITE()}/my-pass using your order reference and phone number. Your ticket is emailed once the order is fully paid.\n\nSHS Gala Night committee, 0114655750` });
     console.log("Receipt email sent to", to);
   } catch (e) { console.error("Receipt email failed for", to, e.message); }
 }

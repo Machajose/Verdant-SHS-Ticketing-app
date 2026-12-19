@@ -76,7 +76,7 @@ export default function MyPass() {
 
             {!order.fullyPaid && (
               <form onSubmit={payBalance}>
-                <p>Please clear the balance by <b>{order.deadline}</b>. Your pass is valid for entry once the order is fully paid.</p>
+                <p>Your pass is valid for entry once the order is fully paid.</p>
                 <label>Amount to pay now (KSh)
                   <input type="number" inputMode="numeric" min={limits(order.balance, minPay).min} max={order.balance} value={amount} onChange={(e) => setAmount(e.target.value)} required disabled={busy} />
                 </label>
