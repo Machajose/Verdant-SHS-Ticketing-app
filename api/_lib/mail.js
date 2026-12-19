@@ -1,5 +1,5 @@
 import nodemailer from "nodemailer";
-import { PACKAGES } from "./packages.js";
+import { PACKAGES, BALANCE_DEADLINE } from "./packages.js";
 
 const SITE = () => (process.env.SITE_URL || "https://shs-tickets.vercel.app").replace(/\/+$/, "");
 export const isEmail = (v) => /^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(String(v || "").trim()) && String(v).length <= 120;
@@ -56,4 +56,30 @@ export async function sendPassEmails(order, passes) {
     passes.length > 1 ? "Your payment is complete. Here are your tickets, one for each guest." : "Your payment is complete and your Gala Night ticket is ready.",
     passes, passes.length > 1 ? "Your SHS Gala Night tickets" : "Your SHS Gala Night ticket");
   await Promise.all(jobs);
+}
+
+const money = (n) => "KSh " + Number(n).toLocaleString("en-KE");
+
+// Receipt sent after each payment that leaves a balance.
+export async function sendReceiptEmail(order, { amount, paid, due, code }) {
+  const mail = transport();
+  const to = String(order.email || "").trim();
+  if (!mail || !isEmail(to)) { if (!mail) console.error("Email not configured: set GMAIL_USER and GMAIL_APP_PASSWORD"); return; }
+  const balance = Math.max(Number(due) - Number(paid), 0);
+  const body = `<div style="background:#eef3ef;padding:24px 12px"><table align="center" width="100%" style="max-width:520px;background:#0b3d2a;border:2px solid #e8c46a;border-radius:16px;padding:28px 26px;color:#f6efd8"><tr><td>
+    <div style="font:600 12px Arial,sans-serif;letter-spacing:3px;color:#e8c46a;text-align:center">SCHOOL OF HEALTH SCIENCES</div>
+    <div style="font:700 34px Georgia,serif;color:#e8c46a;text-align:center;margin:8px 0 2px">Gala Night</div>
+    <p style="font:16px/1.5 Georgia,serif;margin:22px 0 10px">Hello ${esc(order.buyer_name || "there")}, we have received your payment of <b>${money(amount)}</b> (M-Pesa ${esc(code)}). Thank you.</p>
+    <table width="100%" style="font:15px/1.8 Georgia,serif;border-top:1px solid #1f6a49;border-bottom:1px solid #1f6a49;margin:8px 0 16px">
+      <tr><td>Order reference</td><td align="right"><b>${esc(order.external_reference)}</b></td></tr>
+      <tr><td>Paid so far</td><td align="right">${money(paid)} of ${money(due)}</td></tr>
+      <tr><td>Balance</td><td align="right"><b>${money(balance)}</b></td></tr>
+    </table>
+    <p style="font:15px/1.5 Georgia,serif;margin:0 0 16px">Please clear the balance by <b>${esc(BALANCE_DEADLINE)}</b>. Your ticket is emailed to you as soon as the order is fully paid.</p>
+    <a href="${SITE()}/my-pass" style="display:inline-block;background:#e8c46a;color:#06261b;font:700 14px Arial,sans-serif;padding:11px 20px;border-radius:24px;text-decoration:none">Pay the balance</a>
+    <p style="font:13px/1.5 Arial,sans-serif;color:#bcd6c3;margin:16px 0 0">Use your order reference and the phone number you paid with. Questions? Call 0114655750.</p>
+  </td></tr></table></div>`;
+  try {
+    await mail.t.sendMail({ from: `"SHS Gala Night" <${mail.user}>`, to, replyTo: mail.user, subject: `Payment received · balance ${money(balance)}`, html: body });
+  } catch (e) { console.error("Receipt email failed for", to, e.message); }
 }
