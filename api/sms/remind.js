@@ -15,7 +15,8 @@ export default async function handler(req, res) {
     const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
     const { data: u } = token ? await supabase.auth.getUser(token) : { data: null };
     if (!u?.user) return res.status(401).json({ error: "Please sign in again." });
-    const { data: org } = await supabase.from("shs_gala_organizers").select("role").eq("user_id", u.user.id).maybeSingle();
+    const { data: org, error: orgErr } = await supabase.from("shs_gala_organizers").select("role").eq("user_id", u.user.id).maybeSingle();
+    if (orgErr) console.error("Organizer lookup failed:", orgErr);
     if (!org || org.role === "door-staff") return res.status(403).json({ error: "You are not allowed to send reminders." });
 
     const dryRun = req.body?.dryRun !== false;
