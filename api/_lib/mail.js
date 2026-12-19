@@ -64,7 +64,7 @@ const money = (n) => "KSh " + Number(n).toLocaleString("en-KE");
 export async function sendReceiptEmail(order, { amount, paid, due, code }) {
   const mail = transport();
   const to = String(order.email || "").trim();
-  if (!mail || !isEmail(to)) { if (!mail) console.error("Email not configured: set GMAIL_USER and GMAIL_APP_PASSWORD"); return; }
+  if (!mail || !isEmail(to)) { console.error(!mail ? "Email not configured: set GMAIL_USER and GMAIL_APP_PASSWORD" : "No valid buyer email on the order: " + JSON.stringify(to)); return; }
   const balance = Math.max(Number(due) - Number(paid), 0);
   const body = `<div style="background:#eef3ef;padding:24px 12px"><table align="center" width="100%" style="max-width:520px;background:#0b3d2a;border:2px solid #e8c46a;border-radius:16px;padding:28px 26px;color:#f6efd8"><tr><td>
     <div style="font:600 12px Arial,sans-serif;letter-spacing:3px;color:#e8c46a;text-align:center">SCHOOL OF HEALTH SCIENCES</div>
@@ -81,5 +81,6 @@ export async function sendReceiptEmail(order, { amount, paid, due, code }) {
   </td></tr></table></div>`;
   try {
     await mail.t.sendMail({ from: `"SHS Gala Night" <${mail.user}>`, to, replyTo: mail.user, subject: `Payment received · balance ${money(balance)}`, html: body });
+    console.log("Receipt email sent to", to);
   } catch (e) { console.error("Receipt email failed for", to, e.message); }
 }

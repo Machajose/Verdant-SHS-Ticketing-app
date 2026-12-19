@@ -29,6 +29,7 @@ export default async function handler(req, res) {
       String(payload.status || "").toLowerCase() === "success" ||
       String(body.status || "").toLowerCase() === "success";
 
+    console.log("Callback parsed:", JSON.stringify({ ref, resultCode, receipt, paidAmount, isSuccess }));
     if (!ref) return res.status(200).json({ received: true, ignored: "no_reference" });
 
     const supabase = getSupabase();
@@ -122,6 +123,7 @@ export default async function handler(req, res) {
       } catch (mailErr) { console.error("Ticket email error:", mailErr); }
     }
 
+    console.log("Payment recorded:", JSON.stringify({ order: order.external_reference, total, fullyPaid, hasEmail: !!order.email }));
     // Part payment: send a receipt with the balance.
     if (!fullyPaid) {
       try { await sendReceiptEmail(order, { amount: paidAmount, paid: total, due: order.amount_due, code }); }
