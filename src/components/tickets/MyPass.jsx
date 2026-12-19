@@ -88,6 +88,7 @@ export default function MyPass() {
               {order.passes.map((p) => (
                 <li key={p.ticket_code}>
                   <b>{p.ticket_code}</b> · {p.full_name} · {p.payment_status === "paid" ? "Valid for entry" : "Pending balance"}
+                  {p.payment_status === "paid" && p.qr_token && <> · <a href={`/my-pass?pass=${p.qr_token}`}>Open ticket</a></>}
                   {qrs[p.ticket_code] && p.payment_status === "paid" && <img className="buy-qr" src={qrs[p.ticket_code]} alt={`QR pass for ${p.full_name}`} />}
                 </li>
               ))}

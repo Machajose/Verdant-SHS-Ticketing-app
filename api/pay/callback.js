@@ -2,6 +2,7 @@
 import crypto from "node:crypto";
 import { PACKAGES, DEPARTMENTS } from "../_lib/packages.js";
 import { getSupabase } from "../_lib/supabase.js";
+import { sendPassEmails } from "../_lib/mail.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
@@ -110,6 +111,15 @@ export default async function handler(req, res) {
     } else if (fullyPaid) {
       const { error: updErr } = await supabase.from("shs_gala_individual_passes").update({ payment_status: "paid" }).eq("order_id", order.id);
       if (updErr) console.error("Pass update error:", updErr);
+    }
+
+    // Email the tickets once, when this payment is the one that completes the order.
+    if (fullyPaid && order.payment_status !== "paid") {
+      try {
+        const { data: ready } = await supabase.from("shs_gala_individual_passes")
+          .select("ticket_code,full_name,qr_token").eq("order_id", order.id).order("ticket_code");
+        if (ready?.length) await sendPassEmails(order, ready);
+      } catch (mailErr) { console.error("Ticket email error:", mailErr); }
     }
 
     return res.status(200).json({ received: true, status: "processed", total, fullyPaid });

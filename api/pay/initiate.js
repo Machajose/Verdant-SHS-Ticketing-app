@@ -2,6 +2,7 @@
 // New purchase:  { packageType, buyerName, phone, attendees, amount? }
 // Pay a balance: { orderReference, phone: <order phone>, amount? }
 // The server decides prices and limits. The browser only suggests an amount.
+import { isEmail } from "../_lib/mail.js";
 import crypto from "node:crypto";
 import { EVENT_ID, PACKAGES, DEPARTMENTS, normalizePhone, paymentLimits } from "../_lib/packages.js";
 import { getSupabase } from "../_lib/supabase.js";
@@ -48,6 +49,8 @@ export default async function handler(req, res) {
       const pkg = PACKAGES[body.packageType];
       if (!pkg) return res.status(400).json({ error: "Choose a ticket type." });
       if (buyerName.length < 2 || buyerName.length > 100) return res.status(400).json({ error: "Enter your full name." });
+      const buyerEmail = String(body.email || "").trim();
+      if (!isEmail(buyerEmail)) return res.status(400).json({ error: "Enter a valid email address. Your ticket will be sent there." });
       const attendees = body.attendees;
       if (!Array.isArray(attendees) || attendees.length !== pkg.guests) {
         return res.status(400).json({ error: `Enter all ${pkg.guests} guest name(s).` });
@@ -57,7 +60,9 @@ export default async function handler(req, res) {
         const fullName = String(a?.fullName || "").trim();
         if (fullName.length < 2 || fullName.length > 100) return res.status(400).json({ error: "Each guest needs a full name." });
         if (!DEPARTMENTS.includes(a?.department)) return res.status(400).json({ error: "Each guest needs a department." });
-        cleanAttendees.push({ fullName, department: a.department });
+        const gEmail = String(a?.email || "").trim();
+        if (gEmail && !isEmail(gEmail)) return res.status(400).json({ error: "One of the guest email addresses is not valid." });
+        cleanAttendees.push({ fullName, department: a.department, ...(gEmail ? { email: gEmail } : {}) });
       }
       const early = paymentLimits(pkg.amount);
       const wanted = body.amount === undefined || body.amount === "" ? early.max : Math.round(Number(body.amount));
@@ -74,6 +79,7 @@ export default async function handler(req, res) {
         external_reference: orderRef,
         phone: msisdn,
         buyer_name: buyerName,
+        email: buyerEmail,
         attendees: cleanAttendees,
       }).select("*").single();
       if (error) {

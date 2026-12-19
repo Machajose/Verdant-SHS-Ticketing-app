@@ -10,7 +10,7 @@ const PACKAGES = [
   { id: "lecturer", label: "Lecturer", amount: 1500, guests: 1 },
 ];
 const DEPARTMENTS = ["Medical Laboratory Sciences", "Nursing", "Clinical Medicine", "Public Health", "Community Health"];
-const blankGuests = (n) => Array.from({ length: n }, () => ({ fullName: "", department: DEPARTMENTS[0] }));
+const blankGuests = (n) => Array.from({ length: n }, () => ({ fullName: "", department: DEPARTMENTS[0], email: "" }));
 
 // Public ticket purchase page at /buy. Talks only to our own /api/pay routes.
 export default function TicketCheckout() {
@@ -21,6 +21,7 @@ export default function TicketCheckout() {
   const { min, max } = limits(pkg.amount, minPay);
   const [buyerName, setBuyerName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [guests, setGuests] = useState(blankGuests(1));
   const [amount, setAmount] = useState(String(pkg.amount));
   const [phase, setPhase] = useState("form"); // form | waiting | done | failed
@@ -47,7 +48,7 @@ export default function TicketCheckout() {
       return;
     }
     setPhase("waiting");
-    const { ok, data } = await postJson("/api/pay/initiate", { packageType: pkgId, buyerName, phone, attendees: guests, amount: value });
+    const { ok, data } = await postJson("/api/pay/initiate", { packageType: pkgId, buyerName, phone, email, attendees: guests, amount: value });
     if (!ok || !data.success) {
       setPhase("form");
       setMessage(data.error || "Could not send the M-Pesa prompt.");
@@ -79,6 +80,7 @@ export default function TicketCheckout() {
               <p>You have paid {money(summary.paid)} of {money(summary.due)}. Balance <b>{money(summary.balance)}</b> is due by <b>{summary.deadline}</b>. Your pass becomes valid for entry once it is fully paid.</p>
             )}
             <ul>{summary.passes.map((p) => <li key={p.ticket_code}><b>{p.ticket_code}</b> · {p.full_name}</li>)}</ul>
+            <p className="buy-note">Once your order is fully paid, your ticket is emailed to you automatically. Check your spam folder if you do not see it.</p>
             <p className="buy-note">Pay the balance or see your QR pass any time at <a href="/my-pass">/my-pass</a> using your reference and phone number.</p>
           </div>
         ) : (
@@ -100,11 +102,18 @@ export default function TicketCheckout() {
                 onChange={(e) => setPhone(e.target.value)} required disabled={phase === "waiting"} />
             </label>
 
+            <label>Your email (your ticket is sent here)
+              <input type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" value={email}
+                onChange={(e) => setEmail(e.target.value)} required disabled={phase === "waiting"} />
+            </label>
+
             {guests.map((g, i) => (
               <fieldset key={i}>
                 <legend>Guest {i + 1}</legend>
                 <input placeholder="Guest full name" value={g.fullName} required minLength={2}
                   onChange={(e) => setGuest(i, { fullName: e.target.value })} disabled={phase === "waiting"} />
+                {guests.length > 1 && <input type="email" inputMode="email" placeholder="Guest email (optional, to get their own ticket)" value={g.email}
+                  onChange={(e) => setGuest(i, { email: e.target.value })} disabled={phase === "waiting"} />}
                 <select value={g.department} onChange={(e) => setGuest(i, { department: e.target.value })} disabled={phase === "waiting"}>
                   {DEPARTMENTS.map((d) => <option key={d}>{d}</option>)}
                 </select>
