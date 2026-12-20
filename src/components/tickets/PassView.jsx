@@ -32,7 +32,7 @@ export default function PassView({ token }) {
         {!err && !src && <p className="buy-note">Preparing your ticket…</p>}
         {src && <img src={src} alt={`Admission ticket for ${ticket.fullName}`} style={{ width: "100%", borderRadius: 14, display: "block" }} />}
         {ticket && !paid && <p className="buy-msg bad">This ticket becomes valid for entry once the full balance is paid.</p>}
-        {ticket && <button className="buy-pay" style={{ marginTop: 16 }} onClick={() => downloadTicketArtwork(EVENT, ticket, getTicketWelcomeMessage(ticket))}>Download ticket</button>}
+        {ticket && <button className="buy-pay" style={{ marginTop: 16, width: "100%" }} onClick={() => downloadTicketArtwork(EVENT, ticket, getTicketWelcomeMessage(ticket))}>Download ticket</button>}
         <p className="buy-note">Show the QR code on this ticket at the door.</p>
       </section>
     </main>

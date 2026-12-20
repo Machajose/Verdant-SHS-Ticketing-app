@@ -48,7 +48,7 @@ export default function TicketCheckout() {
       return;
     }
     setPhase("waiting");
-    const { ok, data } = await postJson("/api/pay/initiate", { packageType: pkgId, buyerName, phone, email, attendees: guests, amount: value });
+    const { ok, data } = await postJson("/api/pay/initiate", { packageType: pkgId, buyerName, phone, email, attendees: guests.map((g, i) => (i === 0 && !g.fullName.trim() ? { ...g, fullName: buyerName } : g)), amount: value });
     if (!ok || !data.success) {
       setPhase("form");
       setMessage(data.error || "Could not send the M-Pesa prompt.");
@@ -69,6 +69,7 @@ export default function TicketCheckout() {
         <div className="buy-mark">SHS<span>✳</span></div>
         <small>SHS GALA NIGHT · 19 MARCH 2027</small>
         <h1>Get your pass.</h1>
+        <p className="buy-when">Friday 19 March 2027 · 6 PM till late · Stanley Havens Hotel, Murang’a</p>
 
         {phase === "done" && summary ? (
           <div className="buy-done">
@@ -109,10 +110,10 @@ export default function TicketCheckout() {
 
             {guests.map((g, i) => (
               <fieldset key={i}>
-                <legend>Guest {i + 1}</legend>
-                <input placeholder="Guest full name" value={g.fullName} required minLength={2}
-                  onChange={(e) => setGuest(i, { fullName: e.target.value })} disabled={phase === "waiting"} />
-                {guests.length > 1 && <input type="email" inputMode="email" placeholder="Guest email (optional, to get their own ticket)" value={g.email}
+                <legend>{guests.length === 1 ? "Your department" : i === 0 ? "Guest 1 (you)" : `Guest ${i + 1}`}</legend>
+                {guests.length > 1 && <input placeholder={i === 0 ? "Your name (same as above)" : "Guest full name"} value={g.fullName} required={i > 0} minLength={2}
+                  onChange={(e) => setGuest(i, { fullName: e.target.value })} disabled={phase === "waiting"} />}
+                {guests.length > 1 && <input type="email" inputMode="email" placeholder="Guest email (optional)" value={g.email}
                   onChange={(e) => setGuest(i, { email: e.target.value })} disabled={phase === "waiting"} />}
                 <select value={g.department} onChange={(e) => setGuest(i, { department: e.target.value })} disabled={phase === "waiting"}>
                   {DEPARTMENTS.map((d) => <option key={d}>{d}</option>)}

@@ -188,7 +188,7 @@ html[data-theme="dark"] .ticket-artwork img{filter:drop-shadow(0 18px 30px #0000
 .sms-icon{flex:none;width:42px;height:42px;border-radius:12px;background:#d6ff3f;color:#111;display:grid;place-items:center}
 .sms-head h3{margin:0 0 4px;font-size:19px}
 .sms-head p{margin:0;opacity:.75;font-size:14px;line-height:1.45}
-.sms-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:14px;border:0;font:700 15px inherit;cursor:pointer}
+.sms-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:14px;border:0;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer}
 .sms-btn:disabled{opacity:.6;cursor:wait}
 .sms-primary{background:#d6ff3f;color:#111}
 .sms-ghost{background:transparent;color:inherit;border:1px solid rgba(127,127,127,.5)}
@@ -202,7 +202,17 @@ html[data-theme="dark"] .ticket-artwork img{filter:drop-shadow(0 18px 30px #0000
 .sms-msg{margin:14px 0 0;padding:12px 14px;border-radius:12px;font-size:15px}
 .sms-msg.ok{background:rgba(80,200,120,.18)}
 .sms-msg.bad{background:rgba(255,90,70,.18)}
-.sms-mini{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:10px;border:1px solid rgba(214,255,63,.55);background:rgba(214,255,63,.12);color:inherit;cursor:pointer;font:600 13px inherit}
+.sms-mini{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:10px;border:1px solid rgba(214,255,63,.55);background:rgba(214,255,63,.12);color:inherit;cursor:pointer;font-family:inherit;font-weight:600;font-size:13px}
 .sms-mini:hover{background:rgba(214,255,63,.28)}
 .sms-mini.done{border-color:rgba(80,200,120,.7);background:rgba(80,200,120,.2)}
 .row-actions,.pass-card-actions{display:flex;gap:8px;align-items:center}
+
+/* UI consistency pass */
+.header-issue{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:var(--volt);color:#111;font-family:inherit;font-weight:700;font-size:13px;padding:9px 14px;border-radius:10px;text-decoration:none}
+.scan-button,.checkin-form button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:700;min-height:42px}
+.roster-summary>div:last-child{border-right:0}
+.buy-when{margin:-6px 0 18px;font-size:13px;line-height:1.45;color:#c9c9c2}
+.buy-card select{appearance:none;-webkit-appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23bbb' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.buy-card input::placeholder{color:#8a8a84}
+.payment-amount-wrap{flex-wrap:nowrap}.payment-amount-wrap input{min-width:0;flex:1}
+.buy-pay{cursor:pointer;font-family:inherit}
