@@ -9,6 +9,16 @@ import { getSupabase } from "../_lib/supabase.js";
 import { orderSummary } from "../_lib/orders.js";
 import { buniConfigured, buniStkPush } from "../_lib/buni.js";
 
+const hits = new Map();
+function allowIp(ip) {
+  const now = Date.now();
+  const list = (hits.get(ip) || []).filter((t) => now - t < 60000);
+  list.push(now);
+  hits.set(ip, list);
+  if (hits.size > 5000) hits.clear();
+  return list.length <= 8;
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
@@ -30,8 +40,23 @@ export default async function handler(req, res) {
   const msisdn = normalizePhone(body.phone);
   if (!msisdn) return res.status(400).json({ error: "Enter a valid Safaricom number, e.g. 0712345678." });
 
+  // Basic abuse limits so nobody can spam M-Pesa prompts at a stranger or flood the database.
+  const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
+  if (!allowIp(ip)) return res.status(429).json({ error: "Too many tries. Please wait a minute and try again." });
+
   try {
     const supabase = getSupabase();
+    const tenMin = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+    const { data: recentOrders } = await supabase.from("shs_gala_orders").select("id").eq("phone", msisdn).gte("created_at", new Date(Date.now() - 60 * 60 * 1000).toISOString());
+    if ((recentOrders?.length || 0) >= 6) return res.status(429).json({ error: "Too many tries for this number. Please wait a while and try again." });
+    if (recentOrders?.length) {
+      const { count } = await supabase.from("shs_gala_payment_attempts").select("id", { count: "exact", head: true })
+        .in("order_id", recentOrders.map((o) => o.id)).gte("created_at", tenMin);
+      if ((count || 0) >= 4) return res.status(429).json({ error: "Too many payment prompts for this number. Please wait 10 minutes and try again." });
+    }
+    const { count: flood } = await supabase.from("shs_gala_payment_attempts").select("id", { count: "exact", head: true }).gte("created_at", new Date(Date.now() - 5 * 60 * 1000).toISOString());
+    if ((flood || 0) > 150) return res.status(429).json({ error: "We are very busy right now. Please try again in a few minutes." });
+
     let order;
     let remaining;
     let buyerName = String(body.buyerName || "").trim();
