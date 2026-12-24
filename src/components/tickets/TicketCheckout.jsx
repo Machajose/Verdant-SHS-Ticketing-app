@@ -89,7 +89,7 @@ export default function TicketCheckout() {
             )}
             <ul>{summary.passes.map((p) => <li key={p.ticket_code}><b>{p.ticket_code}</b> · {p.full_name}</li>)}</ul>
             <p className="buy-note">Once your order is fully paid, your ticket is emailed to you automatically. Check your spam folder if you do not see it.</p>
-            <p className="buy-note">Pay the balance or see your QR pass any time at <a href="/my-pass">/my-pass</a> using your reference and phone number.</p>
+            <p className="buy-note">Find your ticket or pay the balance any time on the <a href="/my-pass">Find my ticket</a> page, using your order reference and phone number.</p>
           </div>
         ) : (
           <form onSubmit={pay}>

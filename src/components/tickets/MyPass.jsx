@@ -60,7 +60,8 @@ export default function MyPass() {
       <section className="buy-card">
         <div className="buy-mark">SHS<span>✳</span></div>
         <small>SHS GALA NIGHT · 19 MARCH 2027</small>
-        <h1>My pass.</h1>
+        <h1>Find my ticket.</h1>
+        {!order && <p className="buy-when">Already booked? Enter your order reference and phone number to see your ticket, download it, or pay what is left.</p>}
       </section>
 
       <section className="buy-card">
