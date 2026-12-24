@@ -224,3 +224,4 @@ html[data-theme="dark"] .ticket-artwork img{filter:drop-shadow(0 18px 30px #0000
 .faq-box details{border-bottom:1px solid #2a2a2a}.faq-box summary{cursor:pointer;list-style:none;padding:13px 28px 13px 0;font-size:14px;font-weight:600;color:#f3f3ee;position:relative}.faq-box summary::-webkit-details-marker{display:none}
 .faq-box summary::after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--volt);font-size:20px;font-weight:400}.faq-box details[open] summary::after{content:"\2212"}
 .faq-box summary:focus-visible{outline:2px solid var(--volt);outline-offset:2px;border-radius:4px}.faq-box details p{margin:0 0 14px;font-size:13px;line-height:1.6;color:#c9c9c2}
+.faq-box a{text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
