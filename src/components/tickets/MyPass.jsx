@@ -1,15 +1,28 @@
 import EegBackground from "./EegBackground.jsx";
 import GalaFaq from "./GalaFaq.jsx";
+import { downloadTicketArtwork } from "./downloadTicketArtwork.js";
+import { getTicketWelcomeMessage } from "../../config/ticketMessages.js";
 import AskCommittee from "./AskCommittee.jsx";
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { limits, loadMinPayment, money, pollAttempt, postJson } from "../../lib/pay.js";
 
 // Public page at /my-pass: find an order by reference + phone, see QR passes, pay the balance.
+const EVENT = { name: "SHS Gala Night" };
+
 export default function MyPass() {
   const [reference, setReference] = useState("");
   const [phone, setPhone] = useState("");
   const [order, setOrder] = useState(null);
+  const [dl, setDl] = useState("");
+  async function downloadPass(p) {
+    setDl(p.ticket_code);
+    try {
+      const t = { token: p.qr_token, ticketId: p.ticket_code, fullName: p.full_name, department: p.department || "", ticketType: order.package, guestCount: 1, payment_status: p.payment_status };
+      await downloadTicketArtwork(EVENT, t, getTicketWelcomeMessage(t));
+    } catch { setMsg("Could not prepare the ticket. Please try again."); setBad(true); }
+    setDl("");
+  }
   const [qrs, setQrs] = useState({});
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
@@ -96,7 +109,14 @@ export default function MyPass() {
               {order.passes.map((p) => (
                 <li key={p.ticket_code}>
                   <b>{p.ticket_code}</b> · {p.full_name} · {p.payment_status === "paid" ? "Valid for entry" : "Pending balance"}
-                  {p.payment_status === "paid" && p.qr_token && <> · <a href={`/my-pass?pass=${p.qr_token}`}>Open ticket</a></>}
+                  {p.payment_status === "paid" && p.qr_token && (
+                    <div className="pass-actions">
+                      <button type="button" className="buy-pay pass-dl" disabled={dl === p.ticket_code} onClick={() => downloadPass(p)}>
+                        {dl === p.ticket_code ? "Preparing…" : "Download ticket"}
+                      </button>
+                      <a href={`/my-pass?pass=${p.qr_token}`}>View ticket</a>
+                    </div>
+                  )}
                   {qrs[p.ticket_code] && p.payment_status === "paid" && <img className="buy-qr" src={qrs[p.ticket_code]} alt={`QR pass for ${p.full_name}`} />}
                 </li>
               ))}
