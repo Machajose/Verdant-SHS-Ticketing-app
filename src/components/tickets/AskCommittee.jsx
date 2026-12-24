@@ -19,7 +19,7 @@ export default function AskCommittee() {
   }
 
   return (
-    <section className="ask-box" aria-labelledby="ask-title">
+    <section className="ask-box buy-card" aria-labelledby="ask-title">
       <h2 id="ask-title">Have any questions for the committee?</h2>
       {state === "sent" ? (
         <p className="ask-ok">{f.anonymous ? "Thank you! Your anonymous question has been sent." : "Thank you! We have your question and will reply soon."}</p>

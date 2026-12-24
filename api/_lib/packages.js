@@ -7,7 +7,7 @@ export const PACKAGES = {
   group_3:  { label: "Group of 3",    amount: 2400, guests: 3 },
   group_5:  { label: "Group of 5",    amount: 3900, guests: 5 },
   alumni:   { label: "Alumni",        amount: 1000, guests: 1 },
-  lecturer: { label: "Lecturer",      amount: 1500, guests: 1 },
+  lecturer: { label: "Lecturers and Staff",      amount: 1500, guests: 1 },
 };
 
 export const DEPARTMENTS = [

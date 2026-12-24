@@ -9,7 +9,7 @@ import { downloadTicketArtwork } from "./downloadTicketArtwork.js";
 
 const departments = ["Medical Laboratory Sciences", "Nursing", "Clinical Medicine", "Public Health", "Community Health"];
 const packageSizes = { single: 1, couple: 2, group_3: 3, group_5: 5, alumni: 1, lecturer: 1 };
-const packageNames = { single: "Single", couple: "Couple", group_3: "Group of 3", group_5: "Group of 5", alumni: "Alumni", lecturer: "Lecturer" };
+const packageNames = { single: "Single", couple: "Couple", group_3: "Group of 3", group_5: "Group of 5", alumni: "Alumni", lecturer: "Lecturers and Staff" };
 // Agreed ticket prices (KSh). Total per package, not per person.
 const packagePrices = { single: 900, couple: 1700, group_3: 2400, group_5: 3900, alumni: 1000, lecturer: 1500 };
 const packageNotes = {
@@ -18,7 +18,7 @@ const packageNotes = {
   group_3: "Agreed price: KSh 800 each, KSh 2,400 for the group of three.",
   group_5: "Agreed price: KSh 780 each, KSh 3,900 for the group of five.",
   alumni: "Agreed price: KSh 1,000 per alumnus.",
-  lecturer: "Agreed price: KSh 1,500 per lecturer."
+  lecturer: "Agreed price: KSh 1,500 per lecturer or staff member."
 };
 
 export function IssueTicketModal({ event, onClose, onCreate, onCreated, initialDepartment }) {
@@ -81,7 +81,7 @@ export function IssueTicketModal({ event, onClose, onCreate, onCreated, initialD
       </div><button onClick={onClose} aria-label="Close"><X size={18}/></button></header>
       <form onSubmit={submit} className="ticket-form">
         <Field label="Admission package"><select value={packageType} onChange={e => updateType(e.target.value)} className="form-input">
-          <option value="single">Single guest</option><option value="couple">Couple · 2 guests</option><option value="group_3">Group of 3</option><option value="group_5">Group of 5</option><option value="alumni">Alumni</option><option value="lecturer">Lecturer</option>
+          <option value="single">Single guest</option><option value="couple">Couple · 2 guests</option><option value="group_3">Group of 3</option><option value="group_5">Group of 5</option><option value="alumni">Alumni</option><option value="lecturer">Lecturers and Staff</option>
         </select></Field>
         <Field label="Package total (KSh)">
           <input required readOnly type="number" value={amountDue} className="form-input bg-neutral-100"/>

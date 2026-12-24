@@ -10,7 +10,7 @@ const PACKAGES = [
   { id: "group_3", label: "Group of 3", amount: 2400, guests: 3 },
   { id: "group_5", label: "Group of 5", amount: 3900, guests: 5 },
   { id: "alumni", label: "Alumni", amount: 1000, guests: 1 },
-  { id: "lecturer", label: "Lecturer", amount: 1500, guests: 1 },
+  { id: "lecturer", label: "Lecturers and Staff", amount: 1500, guests: 1 },
 ];
 const DEPARTMENTS = ["Medical Laboratory Sciences", "Nursing", "Clinical Medicine", "Public Health", "Community Health"];
 const blankGuests = (n) => Array.from({ length: n }, () => ({ fullName: "", department: DEPARTMENTS[0], email: "" }));
@@ -74,6 +74,9 @@ export default function TicketCheckout() {
         <small>SHS GALA NIGHT · 19 MARCH 2027</small>
         <h1>Get your pass.</h1>
         <p className="buy-when">Friday 19 March 2027 · 6 PM till late · Stanley Havens Hotel, Murang’a</p>
+      </section>
+
+      <section className="buy-card">
 
         {phase === "done" && summary ? (
           <div className="buy-done">
@@ -146,9 +149,9 @@ export default function TicketCheckout() {
             {message}{orderRef && phase !== "form" ? ` (Order ${orderRef})` : ""}
           </p>
         )}
-        <GalaFaq />
-        <AskCommittee />
       </section>
+      <GalaFaq />
+      <AskCommittee />
     </main>
   );
 }

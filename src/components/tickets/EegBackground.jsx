@@ -2,10 +2,14 @@ import React, { useEffect, useRef } from "react";
 
 // Slow, scrolling EEG-style traces behind the public pages. Decorative only.
 const TRACES = [
-  { y: 0.16, amp: 16, speed: 38, color: "47,191,134", a: 0.34, seed: 1.3 },
-  { y: 0.38, amp: 22, speed: 52, color: "232,196,106", a: 0.26, seed: 4.1 },
-  { y: 0.60, amp: 14, speed: 30, color: "47,191,134", a: 0.30, seed: 7.7 },
-  { y: 0.80, amp: 20, speed: 45, color: "232,196,106", a: 0.22, seed: 2.9 },
+  { y: 0.07, amp: 14, speed: 38, color: "47,191,134", a: 0.5, seed: 1.3 },
+  { y: 0.20, amp: 20, speed: 52, color: "232,196,106", a: 0.42, seed: 4.1 },
+  { y: 0.33, amp: 13, speed: 30, color: "47,191,134", a: 0.5, seed: 7.7 },
+  { y: 0.46, amp: 18, speed: 45, color: "232,196,106", a: 0.4, seed: 2.9 },
+  { y: 0.59, amp: 15, speed: 34, color: "47,191,134", a: 0.5, seed: 5.2 },
+  { y: 0.72, amp: 21, speed: 48, color: "232,196,106", a: 0.4, seed: 8.6 },
+  { y: 0.85, amp: 13, speed: 28, color: "47,191,134", a: 0.5, seed: 3.4 },
+  { y: 0.95, amp: 16, speed: 41, color: "232,196,106", a: 0.38, seed: 6.1 },
 ];
 
 // Sum of a few sines at awkward ratios, plus a periodic burst, reads as brain-wave noise.
@@ -38,7 +42,7 @@ export default function EegBackground() {
     };
     const draw = () => {
       ctx.clearRect(0, 0, w, h);
-      ctx.lineWidth = 1.6; ctx.lineJoin = "round";
+      ctx.lineWidth = w < 700 ? 2 : 1.6; ctx.lineJoin = "round";
       for (const tr of TRACES) {
         const base = h * tr.y;
         ctx.beginPath();
@@ -49,8 +53,8 @@ export default function EegBackground() {
         // fade the line in and out at the screen edges
         const g = ctx.createLinearGradient(0, 0, w, 0);
         g.addColorStop(0, `rgba(${tr.color},0)`);
-        g.addColorStop(0.15, `rgba(${tr.color},${tr.a})`);
-        g.addColorStop(0.85, `rgba(${tr.color},${tr.a})`);
+        g.addColorStop(w < 700 ? 0.03 : 0.15, `rgba(${tr.color},${tr.a})`);
+        g.addColorStop(w < 700 ? 0.97 : 0.85, `rgba(${tr.color},${tr.a})`);
         g.addColorStop(1, `rgba(${tr.color},0)`);
         ctx.strokeStyle = g; ctx.stroke();
       }

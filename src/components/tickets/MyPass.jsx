@@ -61,6 +61,9 @@ export default function MyPass() {
         <div className="buy-mark">SHS<span>✳</span></div>
         <small>SHS GALA NIGHT · 19 MARCH 2027</small>
         <h1>My pass.</h1>
+      </section>
+
+      <section className="buy-card">
 
         {!order ? (
           <form onSubmit={find}>
@@ -102,9 +105,9 @@ export default function MyPass() {
         )}
 
         {msg && <p className={bad ? "buy-msg bad" : "buy-msg"} role="status">{msg}</p>}
-        <GalaFaq />
-        <AskCommittee />
       </section>
+      <GalaFaq />
+      <AskCommittee />
     </main>
   );
 }
