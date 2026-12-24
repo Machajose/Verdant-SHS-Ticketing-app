@@ -1,3 +1,4 @@
+import AskCommittee from "./AskCommittee.jsx";
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { limits, loadMinPayment, money, pollAttempt, postJson } from "../../lib/pay.js";
@@ -98,6 +99,7 @@ export default function MyPass() {
         )}
 
         {msg && <p className={bad ? "buy-msg bad" : "buy-msg"} role="status">{msg}</p>}
+        <AskCommittee />
       </section>
     </main>
   );

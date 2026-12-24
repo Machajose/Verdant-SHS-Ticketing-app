@@ -1,3 +1,4 @@
+import AskCommittee from "./AskCommittee.jsx";
 import { useEffect, useRef, useState } from "react";
 import { limits, loadMinPayment, money, pollAttempt, postJson } from "../../lib/pay.js";
 
@@ -142,6 +143,7 @@ export default function TicketCheckout() {
             {message}{orderRef && phase !== "form" ? ` (Order ${orderRef})` : ""}
           </p>
         )}
+        <AskCommittee />
       </section>
     </main>
   );
