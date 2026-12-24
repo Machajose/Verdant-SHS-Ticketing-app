@@ -1,3 +1,4 @@
+import EegBackground from "./EegBackground.jsx";
 import { useEffect, useState } from "react";
 import { renderTicketCanvas, downloadTicketArtwork } from "./downloadTicketArtwork.js";
 import { getTicketWelcomeMessage } from "../../config/ticketMessages.js";
@@ -25,6 +26,7 @@ export default function PassView({ token }) {
   const paid = ticket && (ticket.payment_status === "paid" || ticket.payment_status === "confirmed");
   return (
     <main className="buy-shell">
+      <EegBackground />
       <section className="buy-card" style={{ maxWidth: 760 }}>
         <small>SHS GALA NIGHT · 19 MARCH 2027</small>
         <h1>Your ticket.</h1>

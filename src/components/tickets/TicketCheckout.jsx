@@ -1,3 +1,5 @@
+import EegBackground from "./EegBackground.jsx";
+import GalaFaq from "./GalaFaq.jsx";
 import AskCommittee from "./AskCommittee.jsx";
 import { useEffect, useRef, useState } from "react";
 import { limits, loadMinPayment, money, pollAttempt, postJson } from "../../lib/pay.js";
@@ -66,6 +68,7 @@ export default function TicketCheckout() {
 
   return (
     <main className="buy-shell">
+      <EegBackground />
       <section className="buy-card">
         <div className="buy-mark">SHS<span>✳</span></div>
         <small>SHS GALA NIGHT · 19 MARCH 2027</small>
@@ -143,6 +146,7 @@ export default function TicketCheckout() {
             {message}{orderRef && phase !== "form" ? ` (Order ${orderRef})` : ""}
           </p>
         )}
+        <GalaFaq />
         <AskCommittee />
       </section>
     </main>

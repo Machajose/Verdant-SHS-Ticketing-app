@@ -1,3 +1,5 @@
+import EegBackground from "./EegBackground.jsx";
+import GalaFaq from "./GalaFaq.jsx";
 import AskCommittee from "./AskCommittee.jsx";
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
@@ -54,6 +56,7 @@ export default function MyPass() {
 
   return (
     <main className="buy-shell">
+      <EegBackground />
       <section className="buy-card">
         <div className="buy-mark">SHS<span>✳</span></div>
         <small>SHS GALA NIGHT · 19 MARCH 2027</small>
@@ -99,6 +102,7 @@ export default function MyPass() {
         )}
 
         {msg && <p className={bad ? "buy-msg bad" : "buy-msg"} role="status">{msg}</p>}
+        <GalaFaq />
         <AskCommittee />
       </section>
     </main>
