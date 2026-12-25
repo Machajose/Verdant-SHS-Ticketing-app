@@ -1,5 +1,18 @@
-import{useCallback,useEffect,useState}from"react";import{CheckCircle2,LoaderCircle,RefreshCw,TicketPlus,LayoutDashboard,Building2,Users,ScanLine}from"lucide-react";import QRCode from"qrcode";import AdminHeader from"./components/layout/AdminHeader.jsx";import OverviewPage from"./components/dashboard/OverviewPage.jsx";import DepartmentsPage from"./components/dashboard/DepartmentsPage.jsx";import GuestsPage from"./components/tickets/GuestsPage.jsx";import CheckInPage from"./components/checkin/CheckInPage.jsx";import AuthPage from"./components/auth/AuthPage.jsx";import{IssueTicketModal,TicketPreviewModal}from"./components/tickets/TicketModals.jsx";import{useTickets}from"./hooks/useTickets.js";import{supabase,supabaseConfigReady}from"./lib/supabase.js";
-const nav=[{id:"overview",label:"Overview",icon:LayoutDashboard},{id:"departments",label:"Departments",icon:Building2},{id:"tickets",label:"Passes",icon:Users},{id:"checkin",label:"Door check-in",icon:ScanLine}];
+import{useCallback,useEffect,useState}from"react";
+import{CheckCircle2,LoaderCircle,RefreshCw,TicketPlus,LayoutDashboard,Building2,Users,ScanLine}from"lucide-react";
+import QRCode from"qrcode";import AdminHeader from"./components/layout/AdminHeader.jsx";
+import OverviewPage from"./components/dashboard/OverviewPage.jsx";
+import DepartmentsPage from"./components/dashboard/DepartmentsPage.jsx";
+import GuestsPage from"./components/tickets/GuestsPage.jsx";
+import CheckInPage from"./components/checkin/CheckInPage.jsx";
+import AuthPage from"./components/auth/AuthPage.jsx";
+import{IssueTicketModal,TicketPreviewModal}from"./components/tickets/TicketModals.jsx";
+import{useTickets}from"./hooks/useTickets.js";
+import{supabase,supabaseConfigReady}from"./lib/supabase.js";
+
+
+const nav=[{id:"overview",label:"Overview",icon:LayoutDashboard},{id:"departments",label:"Departments",icon:Building2},
+    {id:"tickets",label:"Passes",icon:Users},{id:"checkin",label:"Door check-in",icon:ScanLine}];
 export default function App(){const preview=import.meta.env.DEV&&!supabaseConfigReady&&import.meta.env.VITE_REQUIRE_AUTH!=="true";const[session,S]=useState(null),[authLoading,L]=useState(true),[authError,E]=useState("");
 useEffect(()=>{if(preview||!supabaseConfigReady){L(false);return}let active=true;supabase.auth.getSession().then(({data,error})=>{if(!active)return;if(error)E(error.message);S(data?.session||null);L(false)}).catch(e=>{if(active){E(e.message||"Could not contact Supabase Auth.");L(false)}});const{data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>{S(next);E("")});return()=>{active=false;subscription.unsubscribe()}},[preview]);
 if(preview)return <Workspace user={{id:"local-preview",email:"Local preview"}} preview onSignOut={()=>{}}/>;if(!supabaseConfigReady)return <SetupNotice/>;if(authLoading)return <LoadingScreen label="Opening the gala workspace…"/>;if(!session)return <AuthPage supabase={supabase}/>;return <Workspace user={session.user} authError={authError} onSignOut={()=>supabase.auth.signOut({scope:"local"})}/>}
