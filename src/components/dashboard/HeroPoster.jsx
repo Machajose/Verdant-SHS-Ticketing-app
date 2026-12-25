@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 
 const posters = [
-  { src: "/images/shs-gala-poster-crimson.jpg", alt: "School of Health Sciences Gala poster in crimson, Formal Vogue, Friday 19 March 2027" },
   { src: "/images/shs-gala-poster-emerald.jpg", alt: "School of Health Sciences Gala poster in emerald, Formal Vogue, Friday 19 March 2027" },
 ];
 const SHUFFLE_MS = 5000;

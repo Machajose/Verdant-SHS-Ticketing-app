@@ -1,5 +1,8 @@
+import EegBackground from "./EegBackground.jsx";
+import GalaFaq from "./GalaFaq.jsx";
+import AskCommittee from "./AskCommittee.jsx";
 import { useEffect, useRef, useState } from "react";
-import { MIN_PAYMENT, limits, money, pollAttempt, postJson } from "../../lib/pay.js";
+import { limits, loadMinPayment, money, pollAttempt, postJson } from "../../lib/pay.js";
 
 const PACKAGES = [
   { id: "single", label: "Single", amount: 900, guests: 1 },
@@ -7,18 +10,21 @@ const PACKAGES = [
   { id: "group_3", label: "Group of 3", amount: 2400, guests: 3 },
   { id: "group_5", label: "Group of 5", amount: 3900, guests: 5 },
   { id: "alumni", label: "Alumni", amount: 1000, guests: 1 },
-  { id: "lecturer", label: "Lecturer", amount: 1500, guests: 1 },
+  { id: "lecturer", label: "Lecturers and Staff", amount: 1500, guests: 1 },
 ];
 const DEPARTMENTS = ["Medical Laboratory Sciences", "Nursing", "Clinical Medicine", "Public Health", "Community Health"];
-const blankGuests = (n) => Array.from({ length: n }, () => ({ fullName: "", department: DEPARTMENTS[0] }));
+const blankGuests = (n) => Array.from({ length: n }, () => ({ fullName: "", department: DEPARTMENTS[0], email: "" }));
 
 // Public ticket purchase page at /buy. Talks only to our own /api/pay routes.
 export default function TicketCheckout() {
   const [pkgId, setPkgId] = useState("single");
   const pkg = PACKAGES.find((p) => p.id === pkgId);
-  const { min, max } = limits(pkg.amount);
+  const [minPay, setMinPay] = useState(300);
+  useEffect(() => { loadMinPayment().then(setMinPay); }, []);
+  const { min, max } = limits(pkg.amount, minPay);
   const [buyerName, setBuyerName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [guests, setGuests] = useState(blankGuests(1));
   const [amount, setAmount] = useState(String(pkg.amount));
   const [phase, setPhase] = useState("form"); // form | waiting | done | failed
@@ -45,7 +51,7 @@ export default function TicketCheckout() {
       return;
     }
     setPhase("waiting");
-    const { ok, data } = await postJson("/api/pay/initiate", { packageType: pkgId, buyerName, phone, attendees: guests, amount: value });
+    const { ok, data } = await postJson("/api/pay/initiate", { packageType: pkgId, buyerName, phone, email, attendees: guests.map((g, i) => (i === 0 && !g.fullName.trim() ? { ...g, fullName: buyerName } : g)), amount: value });
     if (!ok || !data.success) {
       setPhase("form");
       setMessage(data.error || "Could not send the M-Pesa prompt.");
@@ -62,10 +68,15 @@ export default function TicketCheckout() {
 
   return (
     <main className="buy-shell">
+      <EegBackground />
       <section className="buy-card">
         <div className="buy-mark">SHS<span>✳</span></div>
         <small>SHS GALA NIGHT · 19 MARCH 2027</small>
         <h1>Get your pass.</h1>
+        <p className="buy-when">Friday 19 March 2027 · 6 PM till late · Stanley Havens Hotel, Murang’a</p>
+      </section>
+
+      <section className="buy-card">
 
         {phase === "done" && summary ? (
           <div className="buy-done">
@@ -74,10 +85,11 @@ export default function TicketCheckout() {
             {summary.fullyPaid ? (
               <p>Your pass{summary.passes.length > 1 ? "es are" : " is"} confirmed.</p>
             ) : (
-              <p>You have paid {money(summary.paid)} of {money(summary.due)}. Balance <b>{money(summary.balance)}</b> is due by <b>{summary.deadline}</b>. Your pass becomes valid for entry once it is fully paid.</p>
+              <p>You have paid {money(summary.paid)} of {money(summary.due)}. Balance <b>{money(summary.balance)}</b> is still to be paid. Your pass becomes valid for entry once it is fully paid.</p>
             )}
             <ul>{summary.passes.map((p) => <li key={p.ticket_code}><b>{p.ticket_code}</b> · {p.full_name}</li>)}</ul>
-            <p className="buy-note">Pay the balance or see your QR pass any time at <a href="/my-pass">/my-pass</a> using your reference and phone number.</p>
+            <p className="buy-note">Once your order is fully paid, your ticket is emailed to you automatically. Check your spam folder if you do not see it.</p>
+            <p className="buy-note">Find your ticket or pay the balance any time on the <a href="/my-pass">Find my ticket</a> page, using your order reference and phone number.</p>
           </div>
         ) : (
           <form onSubmit={pay}>
@@ -98,11 +110,18 @@ export default function TicketCheckout() {
                 onChange={(e) => setPhone(e.target.value)} required disabled={phase === "waiting"} />
             </label>
 
+            <label>Your email (your ticket is sent here)
+              <input type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" value={email}
+                onChange={(e) => setEmail(e.target.value)} required disabled={phase === "waiting"} />
+            </label>
+
             {guests.map((g, i) => (
               <fieldset key={i}>
-                <legend>Guest {i + 1}</legend>
-                <input placeholder="Guest full name" value={g.fullName} required minLength={2}
-                  onChange={(e) => setGuest(i, { fullName: e.target.value })} disabled={phase === "waiting"} />
+                <legend>{guests.length === 1 ? "Your department" : i === 0 ? "Guest 1 (you)" : `Guest ${i + 1}`}</legend>
+                {guests.length > 1 && <input placeholder={i === 0 ? "Your name (same as above)" : "Guest full name"} value={g.fullName} required={i > 0} minLength={2}
+                  onChange={(e) => setGuest(i, { fullName: e.target.value })} disabled={phase === "waiting"} />}
+                {guests.length > 1 && <input type="email" inputMode="email" placeholder="Guest email (optional)" value={g.email}
+                  onChange={(e) => setGuest(i, { email: e.target.value })} disabled={phase === "waiting"} />}
                 <select value={g.department} onChange={(e) => setGuest(i, { department: e.target.value })} disabled={phase === "waiting"}>
                   {DEPARTMENTS.map((d) => <option key={d}>{d}</option>)}
                 </select>
@@ -117,7 +136,7 @@ export default function TicketCheckout() {
               <button type="button" onClick={() => setAmount(String(max))} disabled={phase === "waiting"}>Full {money(max)}</button>
               {min < max && <button type="button" onClick={() => setAmount(String(min))} disabled={phase === "waiting"}>Minimum {money(min)}</button>}
             </div>
-            <p className="buy-note">You can pay in parts, from {money(MIN_PAYMENT)} at a time. The full amount is due by 5 March 2027.</p>
+            <p className="buy-note">You can pay in parts, from {money(minPay)} at a time.</p>
 
             <button className="buy-pay" type="submit" disabled={phase === "waiting"}>
               {phase === "waiting" ? "Waiting for payment…" : `Pay ${money(Number(amount) || 0)} with M-Pesa`}
@@ -131,6 +150,8 @@ export default function TicketCheckout() {
           </p>
         )}
       </section>
+      <GalaFaq />
+      <AskCommittee />
     </main>
   );
 }

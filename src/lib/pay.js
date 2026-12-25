@@ -1,6 +1,14 @@
-export const MIN_PAYMENT = 300;
 export const money = (n) => "KSh " + Number(n).toLocaleString("en-KE");
-export const limits = (remaining) => ({ min: Math.min(MIN_PAYMENT, remaining), max: remaining });
+export const limits = (remaining, minPayment = 300) => ({ min: Math.min(minPayment, remaining), max: remaining });
+
+// The minimum payment is set on the server (MIN_PAYMENT in Vercel); the pages ask for it.
+export async function loadMinPayment() {
+  try {
+    const r = await fetch("/api/pay/config");
+    const d = await r.json();
+    return Number(d.minPayment) >= 1 ? Number(d.minPayment) : 300;
+  } catch { return 300; }
+}
 
 export async function postJson(url, body) {
   const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });

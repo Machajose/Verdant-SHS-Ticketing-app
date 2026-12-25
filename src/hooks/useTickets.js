@@ -3,7 +3,7 @@ import { supabase } from "../lib/supabase";
 import { localPreviewEvent } from "../config/event";
 import { isValidMpesaCode, MPESA_CODE_HINT } from "../lib/mpesa";
 
-const packageLabels = { single: "Single admission", couple: "Couple", group_3: "Group of 3", group_5: "Group of 5", alumni: "Alumni", lecturer: "Lecturer" };
+const packageLabels = { single: "Single admission", couple: "Couple", group_3: "Group of 3", group_5: "Group of 5", alumni: "Alumni", lecturer: "Lecturers and Staff" };
 function mapTicket(row, payments = [], orders = []) {
   const count = Number(row.guest_count || 1);
   const orderPayments = row.order_id ? payments.filter(payment => payment.order_id === row.order_id) : [];

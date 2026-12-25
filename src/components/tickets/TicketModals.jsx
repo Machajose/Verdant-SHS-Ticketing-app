@@ -9,16 +9,16 @@ import { downloadTicketArtwork } from "./downloadTicketArtwork.js";
 
 const departments = ["Medical Laboratory Sciences", "Nursing", "Clinical Medicine", "Public Health", "Community Health"];
 const packageSizes = { single: 1, couple: 2, group_3: 3, group_5: 5, alumni: 1, lecturer: 1 };
-const packageNames = { single: "Single", couple: "Couple", group_3: "Group of 3", group_5: "Group of 5", alumni: "Alumni", lecturer: "Lecturer" };
-// Agreed ticket prices (KES). Total per package, not per person.
+const packageNames = { single: "Single", couple: "Couple", group_3: "Group of 3", group_5: "Group of 5", alumni: "Alumni", lecturer: "Lecturers and Staff" };
+// Agreed ticket prices (KSh). Total per package, not per person.
 const packagePrices = { single: 900, couple: 1700, group_3: 2400, group_5: 3900, alumni: 1000, lecturer: 1500 };
 const packageNotes = {
-  single: "Agreed price: KES 900 per student.",
-  couple: "Agreed price: KES 1,700 for two guests.",
-  group_3: "Agreed price: KES 800 each, KES 2,400 for the group of three.",
-  group_5: "Agreed price: KES 780 each, KES 3,900 for the group of five.",
-  alumni: "Agreed price: KES 1,000 per alumnus.",
-  lecturer: "Agreed price: KES 1,500 per lecturer."
+  single: "Agreed price: KSh 900 per student.",
+  couple: "Agreed price: KSh 1,700 for two guests.",
+  group_3: "Agreed price: KSh 800 each, KSh 2,400 for the group of three.",
+  group_5: "Agreed price: KSh 780 each, KSh 3,900 for the group of five.",
+  alumni: "Agreed price: KSh 1,000 per alumnus.",
+  lecturer: "Agreed price: KSh 1,500 per lecturer or staff member."
 };
 
 export function IssueTicketModal({ event, onClose, onCreate, onCreated, initialDepartment }) {
@@ -81,9 +81,9 @@ export function IssueTicketModal({ event, onClose, onCreate, onCreated, initialD
       </div><button onClick={onClose} aria-label="Close"><X size={18}/></button></header>
       <form onSubmit={submit} className="ticket-form">
         <Field label="Admission package"><select value={packageType} onChange={e => updateType(e.target.value)} className="form-input">
-          <option value="single">Single guest</option><option value="couple">Couple · 2 guests</option><option value="group_3">Group of 3</option><option value="group_5">Group of 5</option><option value="alumni">Alumni</option><option value="lecturer">Lecturer</option>
+          <option value="single">Single guest</option><option value="couple">Couple · 2 guests</option><option value="group_3">Group of 3</option><option value="group_5">Group of 5</option><option value="alumni">Alumni</option><option value="lecturer">Lecturers and Staff</option>
         </select></Field>
-        <Field label="Package total (KES)">
+        <Field label="Package total (KSh)">
           <input required readOnly type="number" value={amountDue} className="form-input bg-neutral-100"/>
         </Field>
         <p className="ticket-form-note">{packageNotes[packageType]}</p>
@@ -98,7 +98,7 @@ export function IssueTicketModal({ event, onClose, onCreate, onCreated, initialD
         <section className="purchase-payments" aria-label="Payment transactions"><div className="purchase-payment-heading"><h3>Payment transactions</h3><button type="button" className="payment-add-button" onClick={addPayment}><Plus size={14}/> Add transaction</button></div>
           {payments.map((payment, index) => <div className="form-grid purchase-payment" key={index}>
             <Field label={`M-Pesa code ${index + 1}`}><input minLength="10" maxLength="60" pattern="[A-Za-z0-9]{10}" title="M-Pesa code: 10 letters and numbers" autoComplete="off" spellCheck="false" value={payment.mpesaCode} onChange={e => updatePayment(index, "mpesaCode", cleanMpesaInput(e.target.value))} placeholder="e.g. SHK4X9ABCD" className="form-input font-mono uppercase"/></Field>
-            <Field label="Amount received (KES)"><span className="payment-amount-wrap"><input type="number" min="1" step="1" value={payment.amount} onChange={e => updatePayment(index, "amount", e.target.value)} className="form-input"/>{(payments.length > 1 || index === 0) && <button type="button" onClick={() => removePayment(index)} aria-label={`Remove payment ${index + 1}`}><Trash2 size={15}/></button>}</span></Field>
+            <Field label="Amount received (KSh)"><span className="payment-amount-wrap"><input type="number" min="1" step="1" value={payment.amount} onChange={e => updatePayment(index, "amount", e.target.value)} className="form-input"/>{(payments.length > 1 || index === 0) && <button type="button" onClick={() => removePayment(index)} aria-label={`Remove payment ${index + 1}`}><Trash2 size={15}/></button>}</span></Field>
           </div>)}
           <div className="purchase-total"><span>Received</span><strong>{formatMoney(totalReceived, event.currency)}</strong><span>Due: {formatMoney(Number(amountDue) || 0, event.currency)} · Balance: {formatMoney(Math.max(0, (Number(amountDue) || 0) - totalReceived), event.currency)}</span></div>
         </section>
@@ -132,7 +132,7 @@ export function TicketPreviewModal({ event, ticket, onClose, onRecordPayment }) 
       <div className="bp-bar" aria-hidden="true"><i style={{ width: paidPct + "%" }}/></div>
       {!fullyPaid && <div className="bp-note">The pass can be downloaded and used for entry once the remaining <b>{formatMoney(balance, event.currency)}</b> is paid.</div>}
       {ticket.paymentRecords?.length > 0 && <div className="bp-history"><small>Payments recorded</small><ul className="payment-history">{ticket.paymentRecords.map((payment, index) => <li key={`${payment.mpesa_code}-${index}`}><span>{payment.mpesa_code || "M-Pesa"} · {payment.created_at ? new Date(payment.created_at).toLocaleDateString() : "Recorded"}</span><strong>{formatMoney(payment.amount, event.currency)}</strong></li>)}</ul></div>}
-      {!fullyPaid && <form onSubmit={savePayment} className="record-payment-form"><Field label="New M-Pesa transaction code"><input required minLength="10" maxLength="60" pattern="[A-Za-z0-9]{10}" title="M-Pesa code: 10 letters and numbers" autoComplete="off" spellCheck="false" value={mpesaCode} onChange={e => setMpesaCode(cleanMpesaInput(e.target.value))} placeholder="e.g. SHK4X9ABCD" className="form-input font-mono uppercase"/></Field><Field label="Amount received (KES)"><input required type="number" min="1" max={balance || undefined} step="1" value={amount} onChange={e => setAmount(e.target.value)} placeholder={`Up to ${balance}`} className="form-input"/></Field><button className="ticket-submit" disabled={saving}>{saving ? "Recording…" : "Record payment"}</button></form>}
+      {!fullyPaid && <form onSubmit={savePayment} className="record-payment-form"><Field label="New M-Pesa transaction code"><input required minLength="10" maxLength="60" pattern="[A-Za-z0-9]{10}" title="M-Pesa code: 10 letters and numbers" autoComplete="off" spellCheck="false" value={mpesaCode} onChange={e => setMpesaCode(cleanMpesaInput(e.target.value))} placeholder="e.g. SHK4X9ABCD" className="form-input font-mono uppercase"/></Field><Field label="Amount received (KSh)"><input required type="number" min="1" max={balance || undefined} step="1" value={amount} onChange={e => setAmount(e.target.value)} placeholder={`Up to ${balance}`} className="form-input"/></Field><button className="ticket-submit" disabled={saving}>{saving ? "Recording…" : "Record payment"}</button></form>}
       {paymentError && <p role="alert" className="ticket-error">{paymentError}</p>}
     </section>}</div></section></div>;
 }

@@ -2,6 +2,7 @@
 import crypto from "node:crypto";
 import { PACKAGES, DEPARTMENTS } from "../_lib/packages.js";
 import { getSupabase } from "../_lib/supabase.js";
+import { sendPassEmails, sendReceiptEmail } from "../_lib/mail.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
@@ -17,17 +18,24 @@ export default async function handler(req, res) {
   try {
     const body = req.body || {};
     console.log("PayHero callback body:", JSON.stringify(body));
-    const payload = body.response || body;
+    // Buni (Safaricom style): { Body: { stkCallback: { ResultCode, CallbackMetadata: { Item: [...] } } } }
+    const stk = body.Body?.stkCallback || body.stkCallback || null;
+    const md = {};
+    for (const it of stk?.CallbackMetadata?.Item || []) md[it.Name] = it.Value;
+    const payload = stk
+      ? { ResultCode: stk.ResultCode, Amount: md.Amount, MpesaReceiptNumber: md.MpesaReceiptNumber, external_reference: String(req.query?.ref || "") }
+      : (body.response || body);
 
     const ref = payload.external_reference || payload.ExternalReference || payload.reference || body.external_reference || body.reference;
     const resultCode = payload.result_code ?? payload.ResultCode ?? payload.status_code ?? null;
     const receipt = payload.mpesa_receipt_number || payload.MpesaReceiptNumber || payload.mpesa_code || payload.transaction_code || null;
     const paidAmount = Number(payload.amount ?? payload.Amount ?? payload.trans_amount ?? 0);
-    const isSuccess =
+    const isSuccess = !!stk && Number(stk.ResultCode) === 0 ||
       (resultCode !== null && Number(resultCode) === 0) ||
       String(payload.status || "").toLowerCase() === "success" ||
       String(body.status || "").toLowerCase() === "success";
 
+    console.log("Callback parsed:", JSON.stringify({ ref, resultCode, receipt, paidAmount, isSuccess }));
     if (!ref) return res.status(200).json({ received: true, ignored: "no_reference" });
 
     const supabase = getSupabase();
@@ -110,6 +118,22 @@ export default async function handler(req, res) {
     } else if (fullyPaid) {
       const { error: updErr } = await supabase.from("shs_gala_individual_passes").update({ payment_status: "paid" }).eq("order_id", order.id);
       if (updErr) console.error("Pass update error:", updErr);
+    }
+
+    // Email the tickets once, when this payment is the one that completes the order.
+    if (fullyPaid && order.payment_status !== "paid") {
+      try {
+        const { data: ready } = await supabase.from("shs_gala_individual_passes")
+          .select("ticket_code,full_name,qr_token").eq("order_id", order.id).order("ticket_code");
+        if (ready?.length) await sendPassEmails(order, ready);
+      } catch (mailErr) { console.error("Ticket email error:", mailErr); }
+    }
+
+    console.log("Payment recorded:", JSON.stringify({ order: order.external_reference, total, fullyPaid, hasEmail: !!order.email }));
+    // Part payment: send a receipt with the balance.
+    if (!fullyPaid) {
+      try { await sendReceiptEmail(order, { amount: paidAmount, paid: total, due: order.amount_due, code }); }
+      catch (mailErr) { console.error("Receipt email error:", mailErr); }
     }
 
     return res.status(200).json({ received: true, status: "processed", total, fullyPaid });

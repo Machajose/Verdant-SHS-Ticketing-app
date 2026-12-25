@@ -152,7 +152,7 @@ h1,h2,p{margin-top:0}.overview-mast{background:#111;color:white;min-height:300px
 }
 
 /* Pass preview is now the rendered image itself */
-.ticket-artwork.ticket-image{display:block;aspect-ratio:1776/1020;background:#0c3a26;border:0;border-radius:18px;overflow:hidden;box-shadow:0 18px 44px #123b2430}
+.ticket-artwork.ticket-image{display:block;aspect-ratio:1776/1020;background:#06261b;border:0;border-radius:18px;overflow:hidden;box-shadow:0 18px 44px #123b2430}
 .ticket-artwork.ticket-image img{display:block;width:100%;height:100%;object-fit:contain}
 .ticket-image-wait{height:100%;display:grid;place-items:center;color:#cfe9d8;font:600 12px var(--mono);letter-spacing:.1em}
 
@@ -178,6 +178,51 @@ html[data-theme="dark"] .control-main{min-height:calc(100vh - 74px)}
 .ticket-artwork.ticket-image img{filter:drop-shadow(0 18px 30px #0000003d)}
 html[data-theme="dark"] .ticket-artwork img{filter:drop-shadow(0 18px 30px #000000a0)}
 /* Public checkout (/buy) */
-.buy-shell{min-height:100vh;display:grid;place-items:start center;background:#f5f5f2;padding:22px 14px 60px}.buy-card{max-width:520px;width:100%;background:#111;color:#fff;border-radius:20px;padding:26px}.buy-mark{font-size:20px;font-weight:800;margin-bottom:18px}.buy-mark span{color:var(--volt)}.buy-card>small{font:9px var(--mono);color:var(--volt)}.buy-card h1{font:600 32px var(--display);margin:8px 0 18px}.buy-card form{display:grid;gap:12px}.buy-card label{display:grid;gap:6px;font-size:11px;color:#bbb}.buy-card input,.buy-card select{height:44px;border-radius:9px;border:1px solid #333;background:#1c1c1c;color:#fff;padding:0 12px;font-size:13px;width:100%}.buy-card input:focus,.buy-card select:focus{outline:2px solid var(--volt);outline-offset:1px}.buy-packages{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.buy-packages button{border:1px solid #333;background:#1c1c1c;color:#fff;border-radius:11px;padding:11px;text-align:left;display:grid;gap:3px}.buy-packages button b{font-size:12px}.buy-packages button span{font:11px var(--mono);color:#aaa}.buy-packages button.on{border-color:var(--volt);background:#262a14}.buy-packages button.on span{color:var(--volt)}.buy-card fieldset{border:1px solid #2a2a2a;border-radius:11px;padding:11px;display:grid;gap:8px;margin:0}.buy-card legend{font:10px var(--mono);color:var(--volt);padding:0 6px}.buy-pay{height:48px;border:0;border-radius:10px;background:var(--volt);color:#111;font-weight:800;font-size:13px}.buy-pay:disabled,.buy-packages button:disabled{opacity:.6;cursor:not-allowed}.buy-msg{margin:14px 0 0;font-size:12px;color:#d6ff3f}.buy-msg.bad{color:#ff9b93}.buy-done h2{font:600 24px var(--display);color:var(--volt);margin-bottom:8px}.buy-done p{font-size:12px;color:#ccc}.buy-done ul{padding:0;list-style:none;display:grid;gap:8px}.buy-done li{background:#1c1c1c;border-radius:9px;padding:11px;font-size:12px}.buy-done li b{font-family:var(--mono);color:var(--volt)}.buy-note{font:10px var(--mono);color:#888!important}
+.buy-shell{min-height:100vh;display:flex;flex-direction:column;align-items:center;gap:22px;background:radial-gradient(ellipse at 50% 0%,#0f4a34 0%,#082f21 45%,#04140e 100%);padding:22px 14px 60px;position:relative;isolation:isolate}.buy-card{max-width:520px;width:100%;background:rgba(10,13,11,.84);border:1px solid rgba(232,196,106,.28);box-shadow:0 18px 60px rgba(0,0,0,.45);position:relative;z-index:1;color:#fff;border-radius:20px;padding:26px}.buy-mark{font-size:20px;font-weight:800;margin-bottom:18px}.buy-mark span{color:var(--volt)}.buy-card>small{font:9px var(--mono);color:var(--volt)}.buy-card h1{font:600 32px var(--display);margin:8px 0 18px}.buy-card form{display:grid;gap:12px}.buy-card label{display:grid;gap:6px;font-size:11px;color:#bbb}.buy-card input,.buy-card select{height:44px;border-radius:9px;border:1px solid #333;background:#1c1c1c;color:#fff;padding:0 12px;font-size:13px;width:100%}.buy-card input:focus,.buy-card select:focus{outline:2px solid var(--volt);outline-offset:1px}.buy-packages{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.buy-packages button{border:1px solid #333;background:#1c1c1c;color:#fff;border-radius:11px;padding:11px;text-align:left;display:grid;gap:3px}.buy-packages button b{font-size:12px}.buy-packages button span{font:11px var(--mono);color:#aaa}.buy-packages button.on{border-color:var(--volt);background:#262a14}.buy-packages button.on span{color:var(--volt)}.buy-card fieldset{border:1px solid #2a2a2a;border-radius:11px;padding:11px;display:grid;gap:8px;margin:0}.buy-card legend{font:10px var(--mono);color:var(--volt);padding:0 6px}.buy-pay{height:48px;border:0;border-radius:10px;background:var(--volt);color:#111;font-weight:800;font-size:13px}.buy-pay:disabled,.buy-packages button:disabled{opacity:.6;cursor:not-allowed}.buy-msg{margin:14px 0 0;font-size:12px;color:#d6ff3f}.buy-msg.bad{color:#ff9b93}.buy-done h2{font:600 24px var(--display);color:var(--volt);margin-bottom:8px}.buy-done p{font-size:12px;color:#ccc}.buy-done ul{padding:0;list-style:none;display:grid;gap:8px}.buy-done li{background:#1c1c1c;border-radius:9px;padding:11px;font-size:12px}.buy-done li b{font-family:var(--mono);color:var(--volt)}.buy-note{font:10px var(--mono);color:#888!important}
 .buy-quick{display:flex;gap:8px;flex-wrap:wrap}.buy-quick button{border:1px solid #333;background:#1c1c1c;color:#fff;border-radius:20px;padding:8px 12px;font-size:11px}.buy-ref{font-family:var(--mono);color:var(--volt)}.buy-qr{display:block;margin:10px auto 0;width:200px;height:200px;border-radius:10px;background:#fff}.buy-card a{color:var(--volt)}.buy-card .buy-note{margin:0;font-size:11px;color:#999}
 .pay-callout{display:flex;flex-direction:column;gap:3px;background:var(--volt);color:#111!important;border-radius:12px;padding:13px 15px;margin:14px 0 18px;text-decoration:none}.pay-callout b{font-size:13px}.pay-callout span{font:11px var(--mono)}.pay-callout:hover{transform:translateY(-1px)}
+
+/* SMS reminders */
+.sms-panel{margin:0 0 20px;padding:20px;border:1px solid rgba(214,255,63,.35);border-radius:18px;background:rgba(214,255,63,.06)}
+.sms-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}
+.sms-icon{flex:none;width:42px;height:42px;border-radius:12px;background:#d6ff3f;color:#111;display:grid;place-items:center}
+.sms-head h3{margin:0 0 4px;font-size:19px}
+.sms-head p{margin:0;opacity:.75;font-size:14px;line-height:1.45}
+.sms-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:14px;border:0;font-family:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.sms-btn:disabled{opacity:.6;cursor:wait}
+.sms-primary{background:#d6ff3f;color:#111}
+.sms-ghost{background:transparent;color:inherit;border:1px solid rgba(127,127,127,.5)}
+.sms-preview{display:grid;gap:14px}
+.sms-count{display:flex;align-items:baseline;gap:10px}
+.sms-count b{font-size:40px;line-height:1;color:#d6ff3f}
+.sms-count span{font-size:16px;opacity:.85}
+.sms-bubble{padding:14px 16px;border-radius:16px 16px 16px 4px;background:rgba(127,127,127,.18);font-size:15px;line-height:1.5}
+.sms-bubble small{display:block;opacity:.6;margin-bottom:4px;font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+.sms-actions{display:flex;flex-wrap:wrap;gap:10px}
+.sms-msg{margin:14px 0 0;padding:12px 14px;border-radius:12px;font-size:15px}
+.sms-msg.ok{background:rgba(80,200,120,.18)}
+.sms-msg.bad{background:rgba(255,90,70,.18)}
+.sms-mini{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:10px;border:1px solid rgba(214,255,63,.55);background:rgba(214,255,63,.12);color:inherit;cursor:pointer;font-family:inherit;font-weight:600;font-size:13px}
+.sms-mini:hover{background:rgba(214,255,63,.28)}
+.sms-mini.done{border-color:rgba(80,200,120,.7);background:rgba(80,200,120,.2)}
+.row-actions,.pass-card-actions{display:flex;gap:8px;align-items:center}
+
+/* UI consistency pass */
+.header-issue{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:var(--volt);color:#111;font-family:inherit;font-weight:700;font-size:13px;padding:9px 14px;border-radius:10px;text-decoration:none}
+.scan-button,.checkin-form button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:700;min-height:42px}
+.roster-summary>div:last-child{border-right:0}
+.buy-when{margin:-6px 0 18px;font-size:13px;line-height:1.45;color:#c9c9c2}
+.buy-card select{appearance:none;-webkit-appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23bbb' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.buy-card input::placeholder{color:#8a8a84}
+.payment-amount-wrap{flex-wrap:nowrap}.payment-amount-wrap input{min-width:0;flex:1}
+.buy-pay{cursor:pointer;font-family:inherit}
+.ask-box{margin:0}.ask-box h2{font:600 20px var(--display);margin:0 0 10px}.ask-box form{display:grid;gap:12px}.ask-box input[type=checkbox]{height:18px}.ask-box textarea{border-radius:9px;border:1px solid #333;background:#1c1c1c;color:#fff;padding:11px 12px;font-family:inherit;font-size:13px;line-height:1.4;width:100%;resize:vertical;box-sizing:border-box}.ask-box textarea:focus{outline:2px solid var(--volt);outline-offset:1px}.ask-hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}.ask-ok{font-size:13px;color:var(--volt);margin:0}
+.ask-box label.ask-check{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:#ddd}.ask-box label.ask-check input{width:18px;height:18px;margin-top:1px;flex:none;accent-color:var(--volt)}.ask-check small{display:block;color:#999;font-size:11px;margin-top:2px}
+
+.eeg-bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.faq-box{margin:0}.faq-box h2{font:600 20px var(--display);margin:0 0 10px}
+.faq-box details{border-bottom:1px solid #2a2a2a}.faq-box summary{cursor:pointer;list-style:none;padding:13px 28px 13px 0;font-size:14px;font-weight:600;color:#f3f3ee;position:relative}.faq-box summary::-webkit-details-marker{display:none}
+.faq-box summary::after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--volt);font-size:20px;font-weight:400}.faq-box details[open] summary::after{content:"\2212"}
+.faq-box summary:focus-visible{outline:2px solid var(--volt);outline-offset:2px;border-radius:4px}.faq-box details p{margin:0 0 14px;font-size:13px;line-height:1.6;color:#c9c9c2}
+.faq-box a{text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.pass-actions{display:flex;align-items:center;gap:14px;margin-top:10px;flex-wrap:wrap}.pass-dl{height:40px;padding:0 18px}
