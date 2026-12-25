@@ -226,3 +226,5 @@ html[data-theme="dark"] .ticket-artwork img{filter:drop-shadow(0 18px 30px #0000
 .faq-box summary:focus-visible{outline:2px solid var(--volt);outline-offset:2px;border-radius:4px}.faq-box details p{margin:0 0 14px;font-size:13px;line-height:1.6;color:#c9c9c2}
 .faq-box a{text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 .pass-actions{display:flex;align-items:center;gap:14px;margin-top:10px;flex-wrap:wrap}.pass-dl{height:40px;padding:0 18px}
+
+.buy-card a.buy-find{display:inline-block;margin-top:14px;padding:9px 14px;border:1px solid rgba(232,196,106,.55);border-radius:999px;font-size:12px;font-weight:700;text-decoration:none;color:var(--volt)}.buy-card a.buy-find:hover{background:rgba(232,196,106,.12)}
