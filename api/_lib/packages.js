@@ -16,6 +16,9 @@ export const DEPARTMENTS = [
   "Clinical Medicine",
   "Public Health",
   "Community Health",
+  "Other school at MUT",
+  "Another university or college",
+  "Friend or guest (not a student)",
 ];
 
 // Accepts 07XXXXXXXX, 01XXXXXXXX, 7XXXXXXXX, +2547XXXXXXXX, 2547XXXXXXXX

@@ -228,3 +228,4 @@ html[data-theme="dark"] .ticket-artwork img{filter:drop-shadow(0 18px 30px #0000
 .pass-actions{display:flex;align-items:center;gap:14px;margin-top:10px;flex-wrap:wrap}.pass-dl{height:40px;padding:0 18px}
 
 .buy-card a.buy-find{display:inline-block;margin-top:14px;padding:9px 14px;border:1px solid rgba(232,196,106,.55);border-radius:999px;font-size:12px;font-weight:700;text-decoration:none;color:var(--volt)}.buy-card a.buy-find:hover{background:rgba(232,196,106,.12)}
+.buy-card p.buy-open{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--volt);background:rgba(232,196,106,.08);border-radius:0 10px 10px 0;font-size:13px;line-height:1.4;color:#f3e6bd}

@@ -12,7 +12,16 @@ const PACKAGES = [
   { id: "alumni", label: "Alumni", amount: 1000, guests: 1 },
   { id: "lecturer", label: "Lecturers and Staff", amount: 1500, guests: 1 },
 ];
-const DEPARTMENTS = ["Medical Laboratory Sciences", "Nursing", "Clinical Medicine", "Public Health", "Community Health"];
+const DEPARTMENTS = [
+  "Medical Laboratory Sciences",
+  "Nursing",
+  "Clinical Medicine",
+  "Public Health",
+  "Community Health",
+  "Other school at MUT",
+  "Another university or college",
+  "Friend or guest (not a student)",
+];
 const blankGuests = (n) => Array.from({ length: n }, () => ({ fullName: "", department: DEPARTMENTS[0], email: "" }));
 
 // Public ticket purchase page at /buy. Talks only to our own /api/pay routes.
@@ -74,6 +83,7 @@ export default function TicketCheckout() {
         <small>SHS GALA NIGHT · 19 MARCH 2027</small>
         <h1>Get your pass.</h1>
         <p className="buy-when">Friday 19 March 2027 · 6 PM till late · Stanley Havens Hotel, Murang’a</p>
+        <p className="buy-open">Open to everyone: every school, every campus, every friend. Come celebrate with us.</p>
         <a className="buy-find" href="/my-pass">Already booked? Find my ticket →</a>
       </section>
 
@@ -118,7 +128,7 @@ export default function TicketCheckout() {
 
             {guests.map((g, i) => (
               <fieldset key={i}>
-                <legend>{guests.length === 1 ? "Your department" : i === 0 ? "Guest 1 (you)" : `Guest ${i + 1}`}</legend>
+                <legend>{guests.length === 1 ? "Your school or institution" : i === 0 ? "Guest 1 (you)" : `Guest ${i + 1}`}</legend>
                 {guests.length > 1 && <input placeholder={i === 0 ? "Your name (same as above)" : "Guest full name"} value={g.fullName} required={i > 0} minLength={2}
                   onChange={(e) => setGuest(i, { fullName: e.target.value })} disabled={phase === "waiting"} />}
                 {guests.length > 1 && <input type="email" inputMode="email" placeholder="Guest email (optional)" value={g.email}
