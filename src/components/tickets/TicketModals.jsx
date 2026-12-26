@@ -7,7 +7,7 @@ import TicketArtwork from "./TicketArtwork.jsx";
 import { getTicketWelcomeMessage } from "../../config/ticketMessages.js";
 import { downloadTicketArtwork } from "./downloadTicketArtwork.js";
 
-const departments = ["Medical Laboratory Sciences", "Nursing", "Clinical Medicine", "Public Health", "Community Health"];
+const departments = ["Medical Laboratory Sciences", "Nursing", "Clinical Medicine", "Public Health", "Community Health", "Other school at MUT", "Another university or college", "Friend or guest (not a student)"];
 const packageSizes = { single: 1, couple: 2, group_3: 3, group_5: 5, alumni: 1, lecturer: 1 };
 const packageNames = { single: "Single", couple: "Couple", group_3: "Group of 3", group_5: "Group of 5", alumni: "Alumni", lecturer: "Lecturers and Staff" };
 // Agreed ticket prices (KSh). Total per package, not per person.
