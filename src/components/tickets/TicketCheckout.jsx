@@ -83,7 +83,6 @@ export default function TicketCheckout() {
         <small>SHS GALA NIGHT · 19 MARCH 2027</small>
         <h1>Get your pass.</h1>
         <p className="buy-when">Friday 19 March 2027 · 6 PM till late · Stanley Havens Hotel, Murang’a</p>
-        <p className="buy-open">Open to everyone: every school, every campus, every friend. Come celebrate with us.</p>
         <a className="buy-find" href="/my-pass">Already booked? Find my ticket →</a>
       </section>
 
